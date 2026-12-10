@@ -12,6 +12,7 @@ import { WorldObjects } from './objects.js';
 import { FxSystem } from './fx.js';
 import { FirstPerson } from './firstperson.js';
 import { ModelViewer } from './preview.js';
+import { RIM } from './assets.js';
 
 const QUALITY = { low: { pr: 0.75, shadow: 0, bloom: false, far: 260 }, medium: { pr: 1, shadow: 2048, bloom: true, far: 320 }, high: { pr: 1.5, shadow: 4096, bloom: true, far: 380 } };
 
@@ -53,7 +54,7 @@ class Renderer3D {
   }
   applyTheme(th) {
     const el = th.sun[0], az = th.sun[1]; this.sunDir = new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).normalize();
-    this.sun.color.set(th.sunCol); this.sun.intensity = th.sunI; this.hemi.color.set(th.amb); this.hemi.groundColor.set(new THREE.Color(th.fog).multiplyScalar(0.35)); this.hemi.intensity = th.ambI;
+    this.sun.color.set(th.sunCol); this.sun.intensity = th.sunI; this.hemi.color.set(th.amb); this.hemi.groundColor.set(new THREE.Color(th.fog).multiplyScalar(0.35)); this.hemi.intensity = th.ambI; RIM.i.value = th.sunI < 1.6 ? 0.55 : th.sunI < 2.6 ? 0.38 : 0.28;
     const u = this.sky.material.uniforms; u.turbidity.value = th.sky[0]; u.rayleigh.value = th.sky[1]; u.mieCoefficient.value = 0.006; u.mieDirectionalG.value = 0.8; u.sunPosition.value.copy(this.sunDir);
     this.scene.fog = new THREE.FogExp2(th.fog, th.fogD); this.fogBase = th.fogD;
     // sky tint for dark themes: blend sky toward the fog colour by rendering env from a tinted scene

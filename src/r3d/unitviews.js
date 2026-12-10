@@ -4,6 +4,7 @@ import { norm } from './assets.js';
 import { Ragdoll } from './ragdoll.js';
 
 const SIDE_COL = [0x4aa8ff, 0xff5a4a, 0xc8c8a0];
+const _up = new THREE.Vector3(0, 1, 0), _ax = new THREE.Vector3(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion(), _pq2 = new THREE.Quaternion();
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _o = new THREE.Object3D();
 
 function placeholder(def, side) {
@@ -44,6 +45,9 @@ class View {
     // heading
     let ang = null; const tg = u.target; const engaging = tg && tg.alive !== false && (u.atkT > 0 || !u.moving || this.spd < 0.4);
     if (this.fpYaw != null) ang = this.fpYaw; else if (u.ang !== undefined && u.ang !== null) ang = Math.PI / 2 - u.ang; else if (engaging && tg) ang = Math.atan2(tg.x - u.x, tg.y - u.y); else if (inst > 0.5) ang = Math.atan2(dx, dy);
+    let aimY = 0, aimP = 0; if (tg && tg.alive !== false && !engaging && !u.def.vehicle && u.inRange !== false) { const ta = Math.atan2(tg.x - u.x, tg.y - u.y); const dd = Math.hypot(tg.x - u.x, tg.y - u.y); if (dd < (u.def.range || 200) * 1.15) { aimY = Math.atan2(Math.sin(ta - this.yaw), Math.cos(ta - this.yaw)); } }
+    if (tg && tg.alive !== false && !u.def.vehicle && tg.def && tg.def.fly) { const tv = V.view(tg); const th = tv ? Math.max(0, tv.root.position.y + (tv.obj ? tv.obj.position.y : 0) - this.root.position.y) + (tv.info && tv.info.hover || 4) : 4; aimP = Math.atan2(th, Math.max(Math.hypot(tg.x - u.x, tg.y - u.y) * PX, 1)); }
+    this.aimY = lerp(this.aimY || 0, clamp(aimY, -1.25, 1.25), 1 - Math.exp(-dt * 7)); this.aimP = lerp(this.aimP || 0, clamp(aimP, 0, 0.7), 1 - Math.exp(-dt * 5));
     if (ang != null) { let d = ang - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * (1 - Math.exp(-dt * (this.fpYaw != null ? 40 : 9))); }
     if (this.turret && tg) { const ta = Math.atan2(tg.x - u.x, tg.y - u.y) - this.yaw; this.turret.rotation.y = ta; this.root.rotation.y = this.yaw; } else this.root.rotation.y = this.yaw;
     for (const r of this.rotors) r.rotation.y += dt * 38; for (const w of this.wheels) w.rotation.x += dt * this.spd * 2.5;
@@ -55,12 +59,19 @@ class View {
       else if (this.busy > 0) this.busy -= dt;
       else if (this.spd > 0.35 && (u.moving !== false || this.spd > 1)) { const run = this.spd > 3.1 * sc && a.run; const n = run ? 'run' : 'walk'; const ref = (run ? 2.6 : 1.45) * sc / dur(n); this.play(n, 0.2, clamp(this.spd / ref, 0.45, 2.2)); }
       else if (engaging && a.aim) this.play('aim', 0.2); else this.play('idle', 0.28);
-      if (this.vis) this.mixer.update(dt);
+      if (this.vis) { this.mixer.update(dt); this.aimPose(); }
     }
     // status pose tweaks
     const pinned = u.pinned || (u.squad && u.squad.pinned) || u.state === 'pinned'; const crouch = pinned ? 0.74 : 1; this.cr = lerp(this.cr || 1, crouch, 1 - Math.exp(-dt * 6)); if (this.obj && !u.def.vehicle) this.obj.scale.y = this.cr;
     if (u.hitT > 0 && this.obj) { const k = Math.sin(u.hitT * 40) * 0.03; this.obj.rotation.x = k; } else if (this.obj) this.obj.rotation.x = 0;
     this.obj.visible = !this.hidden;
+  }
+  // procedural upper-body aim: split a world-space yaw (twist) and pitch over the spine chain after the clip pose
+  aimPose() {
+    const ay = this.aimY || 0, ap = this.aimP || 0; if (Math.abs(ay) < 0.01 && ap < 0.01) return; const B = this.bones; if (!B) return;
+    const ch = this._spine || (this._spine = ['spine', 'spine1', 'chest'].map(n => B[n]).filter(Boolean)); if (!ch.length) return;
+    this.root.updateMatrixWorld(true); _q2.setFromAxisAngle(_up, ay / ch.length); _ax.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); _q3.setFromAxisAngle(_ax, -ap / ch.length); _q2.multiply(_q3);
+    for (const b of ch) { b.parent.getWorldQuaternion(_pq2); _q4.copy(_pq2).invert().multiply(_q2).multiply(_pq2); b.quaternion.premultiply(_q4); b.updateMatrixWorld(true); }
   }
   die(evt) {
     this.dead = true; this.deadT = 0; const u = this.u; const veh = u.def.vehicle || u.def.static; this.linger = veh ? 34 : 24; this.fpYaw = null; if (this.obj) { this.obj.visible = true; this.obj.scale.y = 1; }

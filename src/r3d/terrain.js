@@ -12,7 +12,7 @@ export const THEMES = {
   desert: { L: ['sand', 'cracked', 'cobble', 'cobble', 'earth'], wall: 'w_sandstone', wallTint: 0xe0c8a8, grass: 0, water: 0x3a7a8a, sun: [1.0, 0.3], sunCol: 0xfff0d8, sunI: 3.6, amb: 0xc0a888, ambI: 0.9, fog: 0xd8c098, fogD: 0.0055, sky: [8, 2.0], weather: 'dust' },
   breach: { L: ['ash', 'cracked', 'cobble', 'cobble', 'rubble'], wall: 'w_brick', wallTint: 0x9a80a8, grass: 0, water: 0x1a0a2a, sun: [0.3, 2.4], sunCol: 0xd8a0ff, sunI: 2.4, amb: 0x7a58a0, ambI: 0.85, fog: 0x3a2048, fogD: 0.010, sky: [14, 3.0], weather: 'embers' }
 };
-const TOD = { dawn: { sunI: 2.4, ambI: 0.8, exposure: 0.6 }, day: { sunI: 3.4, ambI: 0.95, exposure: 0.62 }, dusk: { sunI: 2.5, ambI: 0.75, exposure: 0.6 }, night: { sunI: 1.1, ambI: 0.55, exposure: 0.7, envI: 0.3 }, storm: { sunI: 1.5, ambI: 0.9, exposure: 0.58, envI: 0.4 } };
+const TOD = { dawn: { sunI: 2.4, ambI: 0.8, exposure: 0.6 }, day: { sunI: 3.4, ambI: 0.95, exposure: 0.62 }, dusk: { sunI: 2.5, ambI: 0.75, exposure: 0.6 }, night: { sunI: 1.1, ambI: 0.7, exposure: 0.7, envI: 0.3 }, storm: { sunI: 1.5, ambI: 0.9, exposure: 0.58, envI: 0.4 } };
 export function themeFor(map) {
   const t = THEMES[map.biome] || THEMES.mud; const o = Object.assign({}, t); const L = map.light;
   if (L) { const d = Math.PI / 180; if (L.sun) o.sun = [clamp(L.sun[1], 8, 85) * d, L.sun[0] * d]; if (L.sunCol) o.sunCol = L.sunCol; if (L.ambCol) o.amb = L.ambCol; if (L.fogCol) o.fog = L.fogCol; if (L.fogFar) o.fogD = clamp(1.5 / L.fogFar, 0.003, 0.02); if (L.tod && TOD[L.tod]) Object.assign(o, TOD[L.tod]); if (L.tod === 'night') o.sky = [2, 0.3]; if (L.tod === 'dusk' || L.tod === 'dawn') o.sky = [o.sky[0], 3]; }

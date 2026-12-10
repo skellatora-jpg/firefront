@@ -143,7 +143,7 @@ const UI = {
       });
     }, 60);
   },
-  quit() { if (R3D.fp && R3D.fp.active) R3D.fp.exit(); this.game = null; try { Audio.Music.stop(); Voice.cancel(); } catch (e) { } $('#hud').classList.remove('on'); $('#end').classList.remove('on'); $('#pause').classList.remove('on'); for (const p of this.portraits || []) if (p) p.mv.dispose(); this.portraits = []; this.show('scr-main'); this.startBackground(); },
+  quit() { if (R3D.fp && R3D.fp.active) R3D.fp.exit(); this.game = null; try { Audio.Music.stop(); Voice.cancel(); } catch (e) { } $('#hud').classList.remove('on'); $('#end').classList.remove('on'); $('#pause').classList.remove('on'); this.portraits = []; this.show('scr-main'); this.startBackground(); },
   setPause(v) { const g = this.game; if (!g) return; g.paused = v; $('#pause').classList.toggle('on', v); if (v && R3D.fp && R3D.fp.active && document.pointerLockElement) document.exitPointerLock(); },
   endScreen(g) {
     if (g !== this.game) return; if (R3D.fp && R3D.fp.active) R3D.fp.exit(); const win = g.opt.aivai ? null : g.winner === 0; try { Audio.Music.stop(); Audio.Music.stinger(win !== false); } catch (e) { } const W = FACTIONS[g.sides[g.winner] ? g.sides[g.winner].faction : 'human'];
@@ -159,8 +159,8 @@ const UI = {
   // ---------- HUD ----------
   buildHUD() {
     const g = this.game, me = g.sides[0]; const F = FACTIONS[me.faction]; const pv = !g.opt.aivai;
-    for (const p of this.portraits || []) if (p) p.mv.dispose(); this.portraits = [];
-    [0, 1].forEach(i => { const S = g.sides[i], FF = FACTIONS[S.faction]; const box = $(i ? '#pr' : '#pl'); box.style.setProperty('--fc', FF.color); box.querySelector('.pname').textContent = FF.leader.name; const mv = new R3D.ModelViewer(R3D, $('#por' + i), { mode: 'bust', rim: FF.color }); mv.show(this.heroKey(S.faction), 'idle'); this.portraits[i] = { side: i, mv, box, bub: box.querySelector('.bub'), bubT: 0, F: FF }; });
+    this.portraits = []; this.porMV = this.porMV || [];   // viewers are reused: a disposed canvas can't get a fresh WebGL context
+    [0, 1].forEach(i => { const S = g.sides[i], FF = FACTIONS[S.faction]; const box = $(i ? '#pr' : '#pl'); box.style.setProperty('--fc', FF.color); box.querySelector('.pname').textContent = FF.leader.name; const mv = this.porMV[i] || (this.porMV[i] = new R3D.ModelViewer(R3D, $('#por' + i), { mode: 'bust', rim: FF.color })); mv.setRim(FF.color); mv.key = null; mv.show(this.heroKey(S.faction), 'idle'); this.portraits[i] = { side: i, mv, box, bub: box.querySelector('.bub'), bubT: 0, F: FF }; });
     $('#tke0').innerHTML = EMBLEMS.img(g.sides[0].faction, 'hemb'); $('#tke1').innerHTML = EMBLEMS.img(g.sides[1].faction, 'hemb'); $('#tk0').style.setProperty('--fc', FACTIONS[g.sides[0].faction].color); $('#tk1').style.setProperty('--fc', FACTIONS[g.sides[1].faction].color);
     const lanes = $('#lanes'); lanes.innerHTML = ''; const L = g.lanes || []; this.laneEls = L.map((l, i) => { const d = el('div', 'ln', `<i></i><s></s><em>${l.name || ['North', 'Centre', 'South'][i]}</em>`); lanes.appendChild(d); for (const oid of (l.objs || [])) { const o = g.objectives[oid]; if (!o) continue; const m = el('u'); m.dataset.o = oid; d.appendChild(m); } return d; });
     const ls = $('#lane-sel'); ls.innerHTML = ''; [[-1, 'Auto'], ...L.map((l, i) => [i, l.name || ['North', 'Centre', 'South'][i]])].forEach(([v, t]) => { const b = el('button', v === this.lane ? 'on' : '', t); b.onclick = () => { this.lane = v; ls.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); this.click(); }; ls.appendChild(b); });
