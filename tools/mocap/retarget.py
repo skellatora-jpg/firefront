@@ -240,8 +240,17 @@ def build(name, spec):
         sf = sfi(x); t = fi / FPS
         hp = hips_for(sf, SREST['Hips'].to_translation(), base, line, x)
         extra = {}
+        pst = spec.get('posture', cfg.get('posture'))
+        if pst:   # straighten a hunched source: lean the upper body back by pst[0] deg (spread over the spine) and lift the head pst[1]
+            k = sf['Hips'].to_quaternion() @ SRQ['Hips'].inverted() @ Vector((1, 0, 0)); k.z = 0; k.normalize()
+            a0, a1 = math.radians(pst[0]) / 3, math.radians(pst[1]) / 2
+            cum = {'Spine': a0, 'Spine1': 2 * a0, 'Chest': 3 * a0, 'Neck': 3 * a0 + a1, 'Head': 3 * a0 + 2 * a1}
+            for s in 'LR':
+                for n in ('Shoulder.', 'UpperArm.', 'LowerArm.', 'Hand.'): cum[n + s] = 3 * a0
+            for n, ang in cum.items():
+                if n in A.bones: extra[n] = Quaternion(k, -ang)
         e = recoil_e(t) if 'hold' in spec else 0
-        if e: extra['Chest'] = Quaternion(Vector((1, 0, 0)), -math.radians(spec.get('kickChest', 3)) * e)
+        if e: extra['Chest'] = Quaternion(Vector((1, 0, 0)), -math.radians(spec.get('kickChest', 3)) * e) @ extra.get('Chest', Quaternion())
         ov = ovf[fi % len(ovf)] if ovf else None
         M = fk(sf, hp, extra, ov)
         gs = ground_shift(M, spec.get('ground', 'snap'))

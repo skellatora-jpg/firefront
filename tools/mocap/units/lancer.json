@@ -1,0 +1,21 @@
+{
+ "height": 1.84,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "R",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/w_lancer.glb",
+   "scale": 1.35,
+   "grip": [
+    0.058,
+    -0.045
+   ],
+   "muzzle": [
+    -0.5,
+    0.014
+   ]
+  }
+ ],
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/lancer_rig.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/lancer.blend"
+}

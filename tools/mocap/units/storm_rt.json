@@ -1,0 +1,56 @@
+{
+ "style": "dual",
+ "clips": {
+  "idle": {
+   "src": "combatidle",
+   "pitch": -12
+  },
+  "walk": {
+   "src": "riflewalk",
+   "pitch": -6
+  },
+  "run": {
+   "src": "riflerun",
+   "pitch": -28
+  },
+  "aim": {
+   "src": "combatidle",
+   "pitch": 0
+  },
+  "attack": {
+   "src": "combatidle",
+   "hold": 5,
+   "len": 0.3,
+   "kick": 0.04,
+   "kickRot": 10,
+   "kickChest": 2,
+   "loop": false
+  },
+  "hit": {
+   "src": "hit",
+   "w": "free",
+   "ground": "clamp",
+   "loop": false
+  },
+  "death": {
+   "src": "deathback",
+   "w": "free",
+   "release": 0.3,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.7
+  },
+  "death2": {
+   "src": "blown",
+   "w": "free",
+   "release": 0.2,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.45
+  }
+ },
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/storm.blend",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/out/human_storm.glb"
+}

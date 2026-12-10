@@ -1,0 +1,35 @@
+{
+ "height": 1.84,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "R",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/w_storm.glb",
+   "scale": 0.62,
+   "grip": [
+    0.33,
+    -0.09
+   ],
+   "muzzle": [
+    -0.5,
+    0.137
+   ]
+  },
+  {
+   "bone": "Weapon2",
+   "hand": "L",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/w_storm.glb",
+   "scale": 0.62,
+   "grip": [
+    0.33,
+    -0.09
+   ],
+   "muzzle": [
+    -0.5,
+    0.137
+   ]
+  }
+ ],
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/storm_rig.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/storm.blend"
+}
