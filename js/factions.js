@@ -27,7 +27,7 @@ const FACTIONS = {
       'Humans win by holding ground. Dig in behind trenches and sandbags, let the las-lines grind the enemy down, then push forward with Bastion tanks and the hellguns of the Stormtroopers.'
     ],
     leader: { name: 'Colonel Ilsa Varn', title: 'Commander, 77th Ashguard', portrait: { type: 'human', skin: '#d9a888', hair: '#3a2a20', eye: '#6aa0c8', c1: '#4a5530', c2: '#c9a43a', bg: '#2a2414', scar: true, hat: 'cap' }, voice: { pitch: 0.95, rate: 1.0, g: 'f' } },
-    music: { root: 45, scale: 'minor', wave: 'sawtooth', bpm: 80 },
+    music: { style: 'human', root: 45, scale: 'minor', bpm: 84 },
     powers: [
       { id: 'orbital', name: 'Orbital Lance', cost: 60, cd: 70, radius: 110, desc: 'A lance-strike from the frigate Ardent Pyre lands after 2.5s and hits everything in the area very hard.' },
       { id: 'rally', name: 'Vox Rally', cost: 35, cd: 45, radius: 260, desc: 'Restores morale, clears suppression and gives friendly squads in the area +30% speed and damage for 12s.' }
@@ -86,7 +86,7 @@ const FACTIONS = {
       'Elves fight like a blade: they strike from range with energy longbows, flank fast, and vanish before the enemy can answer. They cannot afford a war of attrition.'
     ],
     leader: { name: 'Farseer Ylvaine Duskwhisper', title: 'Seer of the Moonspire', portrait: { type: 'elf', skin: '#f0dcc8', hair: '#e8e8f0', eye: '#4af0d0', c1: '#2a8a78', c2: '#e8e4d0', bg: '#0e2422', hat: 'crest' }, voice: { pitch: 1.25, rate: 0.92, g: 'f' } },
-    music: { root: 50, scale: 'lydian', wave: 'sine', bpm: 72 },
+    music: { style: 'elf', root: 50, scale: 'lydian', bpm: 72 },
     powers: [
       { id: 'starfall', name: 'Starfall', cost: 55, cd: 60, radius: 150, desc: 'Twelve shards of starlight fall over the area. Each hits everything it lands on with psychic damage.' },
       { id: 'veil', name: 'Veil of Mists', cost: 35, cd: 50, radius: 200, desc: 'Friendly units in the area take 50% less damage and are hidden from enemies for 10s.' }
@@ -139,7 +139,7 @@ const FACTIONS = {
       'Slimes are relentless. They never retreat, they regenerate, and when a large one dies it splits into smaller ones. Fire hurts them badly. Everything else just makes more of them.'
     ],
     leader: { name: 'The Nucleus', title: 'Voice of the Congress', portrait: { type: 'blob', skin: '#7ad83a', eye: '#ffee40', c1: '#2a6a2a', bg: '#0e1e0a' }, voice: { pitch: 0.1, rate: 0.75, g: 'm' } },
-    music: { root: 38, scale: 'whole', wave: 'triangle', bpm: 66 },
+    music: { style: 'slime', root: 38, scale: 'whole', bpm: 96 },
     powers: [
       { id: 'surge', name: 'Primordial Surge', cost: 45, cd: 55, radius: 140, desc: 'Floods the area with living ooze for 12s. It dissolves enemies and heals slimes.' },
       { id: 'mitosis', name: 'Mass Mitosis', cost: 60, cd: 80, radius: 999, desc: 'Every slime heals 40%, and each squad buds off a new Blobling.' }
@@ -192,7 +192,7 @@ const FACTIONS = {
       'Demons hit hard and fast. Imps harass, succubi charm and dismember, Horned Brutes smash through lines, and the Brimstone Behemoth leaves only ash behind. They despise caution, and they despise holy fire most of all.'
     ],
     leader: { name: 'Sythra, the Velvet Tyrant', title: 'Queen of the Succubi', portrait: { type: 'succubus', skin: '#c84a5a', hair: '#1a0a1a', eye: '#ffcc30', c1: '#3a0a1a', c2: '#c9a43a', bg: '#2a0610', hat: 'horns' }, voice: { pitch: 0.75, rate: 0.95, g: 'f' } },
-    music: { root: 40, scale: 'phryg', wave: 'sawtooth', bpm: 92 },
+    music: { style: 'demon', root: 40, scale: 'phryg', bpm: 92 },
     powers: [
       { id: 'hellgate', name: 'Hellgate', cost: 50, cd: 60, radius: 60, desc: 'Tears open a rift that releases a pack of 6 Imps at the target.' },
       { id: 'brimstone', name: 'Brimstone Rain', cost: 55, cd: 60, radius: 160, desc: 'Burning sulphur rains over a wide area for 6s, burning everything.' }
@@ -245,7 +245,7 @@ const FACTIONS = {
       'Reptiles are tough and patient. Skinks poison from the jungle, Scale Guard hold the line with shields, Saurian Stalkers tear into flanks, and the Thunderhorn Saurox crushes all.'
     ],
     leader: { name: 'Sun-King Tzalok', title: 'Priest-Monarch of Tzal', portrait: { type: 'lizard', skin: '#3aa86a', eye: '#ffd040', c1: '#d8b040', c2: '#2a6a8a', bg: '#0a1e14', hat: 'crown' }, voice: { pitch: 0.5, rate: 0.85, g: 'm' } },
-    music: { root: 43, scale: 'penta', wave: 'triangle', bpm: 88 },
+    music: { style: 'reptile', root: 43, scale: 'mpenta', bpm: 100 },
     powers: [
       { id: 'roar', name: 'Primal Roar', cost: 40, cd: 50, radius: 200, desc: 'A deafening bellow. Enemy squads in the area lose most of their morale and are suppressed.' },
       { id: 'sunfire', name: 'Solar Judgement', cost: 60, cd: 70, radius: 90, desc: 'A sustained beam of sunlight burns the target area for 5s.' }
@@ -301,7 +301,7 @@ const FACTIONS = {
       'Goblins win by drowning the enemy in bodies and bullets. They are terrible shots, their rockets explode at random, and they run when things go badly. There are just so many of them.'
     ],
     leader: { name: 'Warboss Gutrot Snagga', title: 'Biggest Boss of the Rustguts', portrait: { type: 'goblin', skin: '#7ab83a', eye: '#ff3a1a', c1: '#5a4a3a', c2: '#ff3a1a', bg: '#1e1a0a', hat: 'boss' }, voice: { pitch: 1.9, rate: 1.25, g: 'm' } },
-    music: { root: 47, scale: 'dorian', wave: 'square', bpm: 104 },
+    music: { style: 'goblin', root: 47, scale: 'dorian', bpm: 112 },
     powers: [
       { id: 'scrapbomb', name: 'Big Scrap Bomba', cost: 50, cd: 55, radius: 130, desc: 'A rickety missile slams down near the target. It scatters a bit, but it blows up a lot.' },
       { id: 'frenzy', name: 'Krump Rush', cost: 35, cd: 45, radius: 250, desc: 'Goblins in the area go berserk: +50% speed, +40% damage and no fear for 10s.' }
@@ -360,7 +360,7 @@ const FACTIONS = {
       'Spirits are hard to pin down. Bullets pass through them and they glide through walls, and their wails break the bravest regiments. Psychic power and holy fire tear them apart.'
     ],
     leader: { name: 'The Pale Regent', title: 'King Beneath the Veil', portrait: { type: 'spirit', skin: '#c0f0ff', eye: '#70e8ff', c1: '#2a3a5a', c2: '#c0c8d0', bg: '#060e18', hat: 'crown' }, voice: { pitch: 0.55, rate: 0.78, g: 'm' } },
-    music: { root: 42, scale: 'harm', wave: 'sine', bpm: 60 },
+    music: { style: 'spirit', root: 42, scale: 'harm', bpm: 60 },
     powers: [
       { id: 'harvest', name: 'Soul Harvest', cost: 50, cd: 55, radius: 150, desc: 'Drains life from every enemy in the area for 4s and heals nearby spirits by the amount drained.' },
       { id: 'dread', name: 'Dread Wail', cost: 35, cd: 45, radius: 240, desc: 'A scream from beyond. Enemy squads are heavily suppressed and lose morale.' }
@@ -413,7 +413,7 @@ const FACTIONS = {
       'Aliens field fewer units than anyone else, but each one is precise. Shielded heavies, teleporting infiltrators, psionic adepts and saucer gunships with death rays. Massed fire breaks their shields, and then they break.'
     ],
     leader: { name: 'Emissary Xhul-Vaar', title: 'Voice of the Overmind', portrait: { type: 'alien', skin: '#a8b8c0', eye: '#101018', c1: '#20283a', c2: '#b040ff', bg: '#0a0a1a', hat: 'none' }, voice: { pitch: 1.5, rate: 0.85, g: 'f' } },
-    music: { root: 48, scale: 'whole', wave: 'sine', bpm: 76 },
+    music: { style: 'alien', root: 48, scale: 'whole', bpm: 120 },
     powers: [
       { id: 'abduct', name: 'Abduction Beam', cost: 55, cd: 60, radius: 70, desc: 'A tractor beam from orbit lifts enemies in a small area and wears them down for 5s, ignoring their armour.' },
       { id: 'gravity', name: 'Gravity Well', cost: 40, cd: 50, radius: 170, desc: 'Creates a singularity for 7s. Enemies inside are pulled inward, heavily slowed and take damage.' }

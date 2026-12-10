@@ -233,6 +233,7 @@ const Combat = {
         const hit = Math.random() < acc + 0.1; ev.type = 'melee'; ev.target = tr; ev.hit = hit;
         g.fx.slash(tr.x, tr.y, u.face, d.dtype === 'fire' ? '#ff8a20' : d.dtype === 'soul' ? '#a0f0ff' : d.dtype === 'acid' ? '#a0ff40' : '#ffffff', d.aoe ? 1.6 : 1, th);
         if (hit) {
+          _SND('mhit_' + (d.snd || 'smash'), tr.x, tr.y, 0.45);
           g.damage(tr, dmg, d.dtype, u);
           if (!tr.isStruct && tr.alive && !tr.def.vehicle && tr.def.range >= 45) { tr.lockedBy = u; tr.lockT = 1.6; }
           if (d.charm && Math.random() < d.charm && !tr.isStruct && !tr.def.vehicle && !tr.def.fearless) { tr.fx.charmed = 3; g.fx.text(tr.x, tr.y, '♥ charmed', '#ff60a0'); _SND('charm', tr.x, tr.y, 0.5); }

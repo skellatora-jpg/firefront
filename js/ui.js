@@ -26,7 +26,7 @@ const UI = {
       if (g && !this.loading) {
         this.cameraInput(dt); g.update(dt); this.director(dt); R3D.frame(dt); this.drawOverlay(dt);
         if (this.game) this.updateHUD(dt); else if (this.bg) { R3D.cam.yaw += dt * 0.03; }
-        try { Audio.setListener(R3D.cam.x / PXM, R3D.cam.z / PXM, R3D.cam.dist * 2.4 / PXM, 1); if (Audio.Music && Audio.Music.setIntensity && this.game) Audio.Music.setIntensity(Math.min(1, (g.hot || []).filter(h => g.time - h.t < 5).length / 30)); } catch (e) { }
+        try { Audio.setListener(R3D.cam.x / PXM, R3D.cam.z / PXM, R3D.cam.dist * 2.4 / PXM, 1); if (Audio.Music && Audio.Music.setIntensity && this.game) Audio.Music.setIntensity(Math.min(1, (g.hot || []).filter(h => g.time - h.t < 5).length / 30)); if (!g.paused && !g.over) Audio.ambient(g, dt); if (typeof VoiceLines !== 'undefined') VoiceLines.tick(g, dt); } catch (e) { }
       } else if (this.loading) R3D.frame(dt);
       if (this.codexMV && $('#scr-codex').classList.contains('on')) this.codexMV.frame(dt);
       for (const p of this.portraits || []) if (p) this.portraitFrame(p, dt);
@@ -39,6 +39,7 @@ const UI = {
   startBackground() {
     const fs = U.pick(FACTION_KEYS), fe = U.pick(FACTION_KEYS.filter(f => f !== fs)); const map = U.pick(MAPS);
     try { this.bg = new Game({ map: map.id, sides: [{ faction: fs, ai: true, diff: 'normal' }, { faction: fe, ai: true, diff: 'normal' }], aivai: true, bg: true, settings: {} }, null, this.stubUI()); } catch (e) { console.error(e); this.bg = null; return; }
+    try { if (!this.game) Audio.Music.start({ style: 'menu' }); } catch (e) { }
     R3D.setGame(this.bg); R3D.assets.preloadGame(this.bg); R3D.cam.dist = 52; R3D.cam.pitch = 0.62; const o = this.bg.objectives && this.bg.objectives[Math.floor(this.bg.objectives.length / 2)]; if (o) R3D.camFocus(o.x, o.y, true); this.dirT = 0;
   },
   stubUI() { return { toast() { }, react() { }, dialogue() { }, dirty: false, endScreen: () => setTimeout(() => { if (!this.game) this.startBackground(); }, 2500) }; },
@@ -145,7 +146,7 @@ const UI = {
   quit() { if (R3D.fp && R3D.fp.active) R3D.fp.exit(); this.game = null; try { Audio.Music.stop(); Voice.cancel(); } catch (e) { } $('#hud').classList.remove('on'); $('#end').classList.remove('on'); $('#pause').classList.remove('on'); for (const p of this.portraits || []) if (p) p.mv.dispose(); this.portraits = []; this.show('scr-main'); this.startBackground(); },
   setPause(v) { const g = this.game; if (!g) return; g.paused = v; $('#pause').classList.toggle('on', v); if (v && R3D.fp && R3D.fp.active && document.pointerLockElement) document.exitPointerLock(); },
   endScreen(g) {
-    if (g !== this.game) return; if (R3D.fp && R3D.fp.active) R3D.fp.exit(); const win = g.opt.aivai ? null : g.winner === 0; const W = FACTIONS[g.sides[g.winner] ? g.sides[g.winner].faction : 'human'];
+    if (g !== this.game) return; if (R3D.fp && R3D.fp.active) R3D.fp.exit(); const win = g.opt.aivai ? null : g.winner === 0; try { Audio.Music.stop(); Audio.Music.stinger(win !== false); } catch (e) { } const W = FACTIONS[g.sides[g.winner] ? g.sides[g.winner].faction : 'human'];
     if (g.mission && win) { const p = U.store.get('campaign', 0); U.store.set('campaign', Math.max(p, (g.mission.index ?? CAMPAIGN.indexOf(g.mission)) + 1)); try { if (typeof CampaignState !== 'undefined') CampaignState.complete(g.mission.id, { time: g.time, kills: g.sides[0].kills }); } catch (e) { } }
     const stats = [0, 1].map(i => { const S = g.sides[i], F = FACTIONS[S.faction]; return `<div class="stat" style="--fc:${F.color}">${EMBLEMS.img(S.faction, 'semb')}<h3>${F.name}</h3><p>Kills <b>${S.kills}</b></p><p>Losses <b>${S.losses}</b></p><p>Requisition spent <b>${Math.round(S.spent)}</b></p><p>Resolve left <b>${Math.max(0, Math.round(S.tickets))}</b></p></div>`; }).join('');
     const idx = g.mission ? (g.mission.index ?? CAMPAIGN.indexOf(g.mission)) : -1; const rw = g.mission && win && typeof CampaignState !== 'undefined' && CampaignState.rewardsFor ? CampaignState.rewardsFor(g.mission.id) : null;
@@ -319,7 +320,7 @@ const UI = {
     });
     addEventListener('mouseup', e => {
       if (fpA()) { if (e.button === 0) R3D.fp.fire = false; return; } const d = this.drag; this.drag = null; const g = this.game; if (!g || !d) return;
-      if (d.rclick && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5 && g.selected && g.selected.side === 0 && !g.opt.aivai) { const [wx, wy] = R3D.screenToWorld(e.clientX, e.clientY); const sq = g.selected; if (g.moveSquad) g.moveSquad(sq, wx, wy); else { sq.order = { type: 'manual', x: wx, y: wy }; sq.manualT = g.time + 30; sq.path = null; } R3D.fx.ring(wx, wy, 4, 30, 0xffe060, 0.5); this.click(); }
+      if (d.rclick && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5 && g.selected && g.selected.side === 0 && !g.opt.aivai) { const [wx, wy] = R3D.screenToWorld(e.clientX, e.clientY); const sq = g.selected; if (g.moveSquad) g.moveSquad(sq, wx, wy); else { sq.order = { type: 'manual', x: wx, y: wy }; sq.manualT = g.time + 30; sq.path = null; } if (typeof VoiceLines !== 'undefined') VoiceLines.order(g, sq); R3D.fx.ring(wx, wy, 4, 30, 0xffe060, 0.5); this.click(); }
     });
     cv.addEventListener('wheel', e => { if (fpA()) return; R3D.camZoom(e.deltaY > 0 ? 1.12 : 0.89); this.manualT = 4; e.preventDefault(); }, { passive: false });
     $('#minimap').addEventListener('mousedown', e => { const g = this.game; if (!g) return; const r = e.target.getBoundingClientRect(); const mm = ev => { R3D.camFocus((ev.clientX - r.left) / r.width * g.world.pw, (ev.clientY - r.top) / r.height * g.world.ph, true); this.manualT = 6; }; mm(e); const mv = ev => mm(ev); const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });

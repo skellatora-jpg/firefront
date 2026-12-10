@@ -97,6 +97,7 @@ class Game {
     if (!free) { _snd('spawn', x, y, 0.5); this.fx.ring(x, y, 6, 50, SIDE_COL[side], 0.5); }
     this.emit({ type: 'spawn', squad: sq, x, y, side });
     if (def.hero && !free) this.react(side, 'spawnHero');
+    if (!free && typeof VoiceLines !== 'undefined') VoiceLines.deploy(this, sq);
     return sq;
   }
   recount() { for (const i of [0, 1]) { let p = 0; for (const s of this.squads) if (s.side === i && s.alive && !s.scripted) p += s.def.pop || 1; this.sides[i].pop = p; let own = 0; for (const o of this.objectives) if (o.owner === i) own++; this.sides[i].popCap = (this.mission && this.mission.popCap && this.mission.popCap[i]) || (36 + own * 3 + (this.sides[i].done.log ? 8 : 0) + (i === 0 ? (this.opt.campaignPop || 0) : 0)); } }
@@ -237,6 +238,7 @@ class Game {
     if (d.split && sq.side !== 2) { const sd = unitDef(d.faction, d.split.id); if (sd) { const ns = this.spawnSquad(u.side, sd, true, u.x, u.y, { count: d.split.n, lane: sq.lane, stance: sq.stance, scripted: sq.scripted }); ns.order = sq.order; this.fx.ring(u.x, u.y, 4, 40, FACTIONS.slime.color, 0.4); _snd('splat', u.x, u.y, 0.6); } }
     if (!sq.alive) { this.react(u.side, 'losses'); if (src && src.side >= 0 && src.side !== u.side && src.side < 2) this.react(src.side, 'kills'); if (this.script) this.script.onSquadDead(sq); }
     if (d.hero && src && src.side >= 0 && src.side < 2) this.react(src.side, 'kills', true);
+    if (typeof VoiceLines !== 'undefined') VoiceLines.death(this, u, src);
   }
   destroyStruct(s, src) {
     s.alive = false; s.hp = 0; this.explode(s.x, s.y, s.kind === 'hq' ? 160 : 70, 80, 'blast', s); _snd('collapse', s.x, s.y, 1);
@@ -472,7 +474,7 @@ class Game {
         if (d.aoe) {
           const col = d.dtype === 'acid' ? '#80ff40' : d.dtype === 'plasma' ? '#40ffd0' : d.dtype === 'psychic' ? '#d080ff' : '#ffaa40';
           this.fx.explosion(p.x, p.y, Math.min(60, d.aoe * 0.7), col); this.emit({ type: 'explosion', x: p.x, y: p.y, r: d.aoe, dtype: d.dtype, col, weapon: p.type });
-          _snd(d.dtype === 'acid' ? 'splat' : 'explosion', p.x, p.y, Math.min(0.8, d.aoe / 60)); this.world.decal(d.dtype === 'acid' ? 'goo' : 'scorch', p.x, p.y, d.aoe * 0.5, 0.45, '#5a8a20');
+          _snd(d.dtype === 'acid' ? 'splat' : p.P.spin ? 'grenade' : 'explosion', p.x, p.y, Math.min(0.8, d.aoe / 60)); this.world.decal(d.dtype === 'acid' ? 'goo' : 'scorch', p.x, p.y, d.aoe * 0.5, 0.45, '#5a8a20');
           const ff = d.aoe >= 30 && (d.dtype === 'blast' || d.dtype === 'fire') && p.src && p.src.squad;
           this.splash(p.x, p.y, d.aoe, p.dmg * 0.7, d.dtype, p.src, p.tgt, d.suppress, ff);
           if (d.flush) for (const e of this.queryAll(p.x, p.y, d.aoe + 20)) if (e.side !== p.side) e.fx.flush = 3;
