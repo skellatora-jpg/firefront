@@ -4,6 +4,7 @@ f, out, shots = sys.argv[-3], sys.argv[-2], sys.argv[-1]
 bpy.ops.wm.open_mainfile(filepath=f)
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 5; sc.cycles.use_denoising = False
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[1].default_value = 3.0
+l = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); l.data.energy = 4; l.rotation_euler = (math.radians(50), 0, math.radians(-30)); sc.collection.objects.link(l)
 sc.render.resolution_x = 300; sc.render.resolution_y = 340
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.type = 'ORTHO'
@@ -12,7 +13,7 @@ tmp = os.path.dirname(out) + '/_sh'; os.makedirs(tmp, exist_ok=True); files = []
 for i, s in enumerate(shots.split(',')):
     a, fr, view = s.split(':')
     for tr in ao.animation_data.nla_tracks: tr.mute = (tr.name != a)
-    sc.frame_set(int(fr)); cam.data.ortho_scale = H * 1.35; zc = H * 0.5
+    sc.frame_set(int(fr)); cam.data.ortho_scale = H * 1.35; hb = ao.pose.bones['Hips']; zc = H * 0.5 + (ao.matrix_world @ hb.head).z - (ao.matrix_world @ hb.bone.head_local).z
     if view == 'front': cam.location = (0, -6, zc); cam.rotation_euler = (math.pi / 2, 0, 0)
     elif view == 'side': cam.location = (6, 0, zc); cam.rotation_euler = (math.pi / 2, 0, math.pi / 2)
     elif view == 'top': cam.location = (0, 0, 6); cam.rotation_euler = (0, 0, 0)

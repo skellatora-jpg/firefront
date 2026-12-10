@@ -239,6 +239,8 @@ def build(name, spec):
     for fi, x in enumerate(idx):
         sf = sfi(x); t = fi / FPS
         hp = hips_for(sf, SREST['Hips'].to_translation(), base, line, x)
+        hv = spec.get('hover', cfg.get('hover', 0))
+        if hv: hp = hp + Vector((0, 0, hv + spec.get('bob', cfg.get('bob', 0.04)) * math.sin(2 * math.pi * fi / max(1, nfr - 1) * max(1, round(nfr / FPS * 0.7)))))
         extra = {}
         pst = spec.get('posture', cfg.get('posture'))
         if pst:   # straighten a hunched source: lean the upper body back by pst[0] deg (spread over the spine) and lift the head pst[1]
@@ -249,11 +251,44 @@ def build(name, spec):
                 for n in ('Shoulder.', 'UpperArm.', 'LowerArm.', 'Hand.'): cum[n + s] = 3 * a0
             for n, ang in cum.items():
                 if n in A.bones: extra[n] = Quaternion(k, -ang)
+        if spec.get('yaw'):   # source shot side-on (e.g. archery): turn the whole pose so the action faces forward
+            qy = Quaternion(UP, math.radians(spec['yaw']))
+            for n in MAP: extra[n] = qy @ extra.get(n, Quaternion())
+        # soft parts: tail sway, wing flap / fold breathing, dangling legs for flyers (all loop-seamless)
+        ph = 2 * math.pi * fi / max(1, nfr - 1) if loop else 2 * math.pi * t
+        TB = [n for n in A.bones.keys() if n.startswith('Tail')]
+        if TB:
+            amp = math.radians(spec.get('tailAmp', cfg.get('tailAmp', 7))); cyc = max(1, round((nfr / FPS) * spec.get('tailHz', 0.6))) if loop else 1
+            for i, n in enumerate(sorted(TB)):
+                extra[n] = Quaternion(UP, amp * math.sin(cyc * ph - i * 0.7)) @ Quaternion(Vector((1, 0, 0)), math.radians(cfg.get('tailLift', 0)) / len(TB))
+        for side, sg in (('L', 1), ('R', -1)):
+            if 'Wing1.' + side not in A.bones: continue
+            fl = spec.get('flap', cfg.get('flap'))
+            if fl: amp, hz, off = math.radians(fl[0]), fl[1], math.radians(fl[2] if len(fl) > 2 else 10)
+            else: amp, hz, off = math.radians(3), 0.5, 0
+            cyc = max(1, round((nfr / FPS) * hz)) if loop else max(1, round((nfr / FPS) * hz))
+            a1 = off + amp * math.sin(cyc * ph); a2 = 0.5 * amp * math.sin(cyc * ph - 0.9)
+            extra['Wing1.' + side] = Quaternion(Vector((0, 1, 0)), -sg * a1)
+            extra['Wing2.' + side] = Quaternion(Vector((0, 1, 0)), -sg * a2)
+        af = spec.get('armflap', cfg.get('armflap') if spec.get('fly') else None)
+        if af:   # bat-winged flyers: the membranes are skinned to the arms, so the arms themselves spread and beat
+            cyc = max(1, round((nfr / FPS) * af[2])); a = math.radians(af[0] + af[1] * math.sin(cyc * ph))
+            for s_, sg in (('L', 1), ('R', -1)):
+                q = Quaternion(Vector((0, 1, 0)), -sg * a) @ Quaternion(Vector((1, 0, 0)), math.radians(af[3] if len(af) > 3 else 0))
+                for n in ('UpperArm.', 'LowerArm.', 'Hand.'):
+                    if n + s_ in A.bones: extra[n + s_] = q @ extra.get(n + s_, Quaternion())
+        lb = spec.get('legBend', cfg.get('legBend') if spec.get('fly', False) else None)
+        if lb:
+            k = Vector((1, 0, 0)); sw = math.radians(4) * math.sin(ph * max(1, round(nfr / FPS * 0.5)))
+            for s_, sg in (('L', 1), ('R', -1)):
+                a1 = math.radians(lb[0]) + sg * sw; a2 = a1 - math.radians(lb[1])
+                for n, a in (('UpperLeg.' + s_, a1), ('LowerLeg.' + s_, a2), ('Foot.' + s_, a2 - math.radians(lb[2] if len(lb) > 2 else 0)), ('Toe.' + s_, a2 - math.radians(lb[2] if len(lb) > 2 else 0))):
+                    if n in A.bones: extra[n] = Quaternion(k, a) @ extra.get(n, Quaternion())
         e = recoil_e(t) if 'hold' in spec else 0
         if e: extra['Chest'] = Quaternion(Vector((1, 0, 0)), -math.radians(spec.get('kickChest', 3)) * e) @ extra.get('Chest', Quaternion())
         ov = ovf[fi % len(ovf)] if ovf else None
         M = fk(sf, hp, extra, ov)
-        gs = ground_shift(M, spec.get('ground', 'snap'))
+        gs = ground_shift(M, spec.get('ground', 'none' if hv else 'snap'))
         if abs(gs) > 1e-5: hp = hp + Vector((0, 0, gs)); M = fk(sf, hp, extra, ov)
         # weapon release for deaths: IK weight fades out after the release point, gun then rides the hand
         wIK = 1.0; rel = spec.get('release')
@@ -269,6 +304,8 @@ def build(name, spec):
             if style == 'hand' and not (spec.get('fwd') and wn in spec['fwd']): continue
             if wIK > 0: ik(M, W['side'], Wm[wn] @ W['HinW'], wIK)
             if style != 'shoulder': Wm[wn] = M[W['hand']] @ W['HinW'].inverted()   # gun always sits in the hand
+        if style == 'hand' and LHT is not None and wIK > 0 and spec.get('lh', True):
+            ik(M, 'L', Wm['Weapon'] @ LHT, wIK * spec.get('lw', 1.0))
         if style == 'rifle2h' and LH2 and wIK > 0:
             ik(M, 'L', Wm['Weapon'] @ (LHT if LHT is not None else WI['Weapon']['Wr'].inverted() @ REST['Hand.L']), wIK)
         if style == 'shoulder' and wIK > 0:

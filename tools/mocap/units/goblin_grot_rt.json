@@ -1,0 +1,85 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/goblin_grot.blend",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/out/goblin_grot.glb",
+ "style": "hand",
+ "clips": {
+  "idle": {
+   "src": "idle",
+   "posture": [
+    14,
+    -3
+   ]
+  },
+  "walk": {
+   "src": "walking"
+  },
+  "run": {
+   "src": "running"
+  },
+  "aim": {
+   "src": "pistol",
+   "range": [
+    72,
+    96
+   ],
+   "pingpong": 2.0,
+   "fwd": [
+    "Weapon"
+   ],
+   "overlay": {
+    "src": "idle",
+    "bones": [
+     "Shoulder.L",
+     "UpperArm.L",
+     "LowerArm.L",
+     "Hand.L"
+    ]
+   }
+  },
+  "attack": {
+   "src": "pistol",
+   "hold": 84,
+   "len": 0.36,
+   "fwd": [
+    "Weapon"
+   ],
+   "kick": 0.03,
+   "kickRot": 14,
+   "kickChest": 2,
+   "loop": false,
+   "overlay": {
+    "src": "idle",
+    "bones": [
+     "Shoulder.L",
+     "UpperArm.L",
+     "LowerArm.L",
+     "Hand.L"
+    ]
+   }
+  },
+  "hit": {
+   "src": "hit",
+   "w": "free",
+   "ground": "clamp",
+   "loop": false
+  },
+  "death": {
+   "src": "deathback",
+   "w": "free",
+   "release": 0.3,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.7
+  },
+  "death2": {
+   "src": "blown",
+   "w": "free",
+   "release": 0.2,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.45
+  }
+ }
+}

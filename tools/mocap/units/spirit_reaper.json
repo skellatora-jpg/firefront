@@ -1,0 +1,27 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/rig_spirit_reaper.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/spirit_reaper.blend",
+ "height": 2.2,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "R",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_scythe.glb",
+   "scale": 2.3,
+   "hold": "staff",
+   "grip": [
+    0.36,
+    0.11
+   ],
+   "muzzle": [
+    -0.43,
+    -0.15
+   ],
+   "lh": [
+    0.0,
+    0.12
+   ],
+   "lhhold": "sword"
+  }
+ ]
+}

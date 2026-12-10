@@ -1,0 +1,63 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/elf_thorn.blend",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/out/elf_thorn.glb",
+ "style": "hand",
+ "clips": {
+  "idle": {
+   "src": "idle",
+   "posture": [
+    14,
+    -3
+   ]
+  },
+  "walk": {
+   "src": "walking"
+  },
+  "run": {
+   "src": "running"
+  },
+  "aim": {
+   "src": "bow",
+   "range": [
+    2,
+    18
+   ],
+   "pingpong": 2.0,
+   "yaw": -90
+  },
+  "attack": {
+   "src": "bow",
+   "range": [
+    100,
+    120
+   ],
+   "yaw": -90,
+   "loop": false
+  },
+  "hit": {
+   "src": "hit",
+   "w": "free",
+   "ground": "clamp",
+   "loop": false
+  },
+  "death": {
+   "src": "deathback",
+   "w": "free",
+   "release": 0.3,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.7
+  },
+  "death2": {
+   "src": "blown",
+   "w": "free",
+   "release": 0.2,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.45
+  }
+ },
+ "skirt": 1.0
+}

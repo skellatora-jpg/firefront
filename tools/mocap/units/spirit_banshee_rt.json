@@ -1,0 +1,92 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/spirit_banshee.blend",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/out/spirit_banshee.glb",
+ "style": "hand",
+ "clips": {
+  "idle": {
+   "src": "idle",
+   "fly": true,
+   "posture": [
+    4,
+    -2
+   ],
+   "ground": "none"
+  },
+  "walk": {
+   "src": "combatidle",
+   "fly": true,
+   "posture": [
+    -8,
+    -2
+   ],
+   "ground": "none"
+  },
+  "run": {
+   "src": "combatidle",
+   "fly": true,
+   "posture": [
+    -8,
+    -2
+   ],
+   "ground": "none",
+   "flap": [
+    42,
+    3.2,
+    12
+   ]
+  },
+  "aim": {
+   "src": "combatidle",
+   "fly": true,
+   "posture": [
+    4,
+    -2
+   ],
+   "ground": "none"
+  },
+  "attack": {
+   "src": "cast",
+   "range": [
+    30,
+    63
+   ],
+   "loop": false,
+   "fly": true,
+   "ground": "none"
+  },
+  "hit": {
+   "src": "hit",
+   "w": "free",
+   "ground": "clamp",
+   "loop": false,
+   "hover": 1.0
+  },
+  "death": {
+   "src": "deathback",
+   "w": "free",
+   "release": 0.3,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.7,
+   "hover": 1.0
+  },
+  "death2": {
+   "src": "blown",
+   "w": "free",
+   "release": 0.2,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.45,
+   "hover": 1.0
+  }
+ },
+ "skirt": 1.0,
+ "hover": 1.0,
+ "legBend": [
+  12,
+  30,
+  30
+ ]
+}

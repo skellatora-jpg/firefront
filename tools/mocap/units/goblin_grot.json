@@ -1,0 +1,22 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/rig_goblin_grot.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/goblin_grot.blend",
+ "height": 1.25,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "R",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_scrappistol.glb",
+   "scale": 0.36,
+   "hold": "gun",
+   "grip": [
+    0.38,
+    -0.1
+   ],
+   "muzzle": [
+    -0.5,
+    0.12
+   ]
+  }
+ ]
+}

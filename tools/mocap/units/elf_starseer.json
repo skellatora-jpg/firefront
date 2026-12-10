@@ -1,0 +1,22 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/rig_elf_starseer.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/elf_starseer.blend",
+ "height": 2.13,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "R",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_elfstaff.glb",
+   "scale": 1.9,
+   "hold": "staff",
+   "grip": [
+    0.08,
+    0.0
+   ],
+   "muzzle": [
+    -0.45,
+    0.0
+   ]
+  }
+ ]
+}

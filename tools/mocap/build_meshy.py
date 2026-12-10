@@ -101,12 +101,17 @@ def empty(name, bone, Mw):
     e.parent = ao; e.parent_type = 'BONE'; e.parent_bone = bone
     bpy.context.view_layer.update(); e.matrix_world = Mw; EMPTIES.append(e); return e
 WR = {}
-for w in cfg['weapons']:
+for w in cfg.get('weapons', []):
     side = w['hand']; sgn = 1 if side == 'R' else -1; hold = w.get('hold', 'gun')
     # hold space: grip at origin, weapon bone Y (barrel) forward, Z up
-    if hold == 'sword':
-        bd = Vector((0, -0.35, 1)).normalized(); Rw = basis(bd, FWD).to_quaternion()
-        yd = FWD; palm = Vector((sgn, 0, 0))
+    if hold in ('sword', 'staff', 'bow'):
+        bd = Vector((0, -0.35, 1)).normalized() if hold == 'sword' else Vector((0, -0.1, 1)).normalized()
+        Rw = basis(bd, FWD).to_quaternion(); yd = FWD; palm = Vector((sgn, 0, 0))
+    elif hold == 'down':   # dagger held blade-down (reverse grip)
+        bd = Vector((0, -0.2, -1)).normalized(); Rw = basis(bd, FWD).to_quaternion(); yd = FWD; palm = Vector((sgn, 0, 0))
+    elif hold == 'shield':   # held by its centre handle: face (weapon -X = file -Y) outward/forward, top (file +Z = weapon Z) up
+        xw = Vector((-sgn, 0.7, 0)).normalized(); zw = Vector((0, -0.15, 1)); zw = (zw - xw * zw.dot(xw)).normalized(); yw = zw.cross(xw)
+        Rw = Matrix((xw, yw, zw)).transposed().to_quaternion(); yd = FWD; palm = Vector((sgn, 0, 0))
     else:
         Rw = basis(FWD, UP).to_quaternion(); yd = Vector((0, -1, -0.22)).normalized(); palm = Vector((sgn, 0, 0))
     Wh = LR(Vector(), Rw)
@@ -119,7 +124,7 @@ for w in cfg['weapons']:
     eb = A.edit_bones.new(w['bone']); eb.head = (0, 0, 0); eb.tail = (0, 0.1, 0); eb.matrix = Wr; eb.parent = A.edit_bones['Hand.' + side]; eb.use_deform = True
     bpy.ops.object.mode_set(mode='OBJECT')
     # mesh into rest place
-    o = load_weapon(w); g = Vector((w['grip'][0], 0, w['grip'][1]))
+    o = load_weapon(w); g = Vector((w['grip'][0], w.get('gy', 0), w['grip'][1]))
     M = Wr @ RF.inverted().to_4x4() @ Matrix.Scale(w['scale'], 4) @ Matrix.Translation(-g)
     for v in o.data.vertices: v.co = M @ v.co
     o.data.update(); o.name = 'weapon_' + w['bone']
@@ -132,8 +137,110 @@ for w in cfg['weapons']:
     if 'lh' in w:
         F = Wh @ P(w, 'lh')
         ydl = Vector((-0.55, -0.75, 0.12)).normalized(); pl = Vector((0.15, 0, 1)).normalized()
+        if w.get('lhhold') == 'sword': ydl = Vector((0, -1, 0)); pl = Vector((-1, 0, 0))
         RhL = hand_rot('L', ydl, pl); wl = F - ydl * (0.5 * HL) - pl * (0.03 * s18)
         empty('lh_t', w['bone'], Wr @ Wh.inverted() @ LR(wl, RhL))
+
+# ---- extra soft parts Meshy's biped rig doesn't know about: tails and wings get their own bone chains ----
+def segd(p, a, b):
+    ab = b - a; t = max(0, min(1, (p - a).dot(ab) / max(1e-9, ab.length_squared))); return (a + ab * t - p).length
+BW = body.matrix_world
+def core_dist(co, names):
+    return min(segd(co, A.bones[n].head_local, A.bones[n].tail_local) for n in names if n in A.bones)
+CORE = ['Hips', 'Spine', 'Spine1', 'Chest', 'Neck', 'Head', 'UpperLeg.L', 'LowerLeg.L', 'Foot.L', 'UpperLeg.R', 'LowerLeg.R', 'Foot.R',
+        'Shoulder.L', 'UpperArm.L', 'LowerArm.L', 'Hand.L', 'Shoulder.R', 'UpperArm.R', 'LowerArm.R', 'Hand.R']
+def add_chain(names, pts, parent):
+    bpy.context.view_layer.objects.active = ao; bpy.ops.object.mode_set(mode='EDIT'); prev = A.edit_bones[parent]
+    for i, n in enumerate(names):
+        eb = A.edit_bones.new(n); eb.head = pts[i]; eb.tail = pts[i + 1]; eb.roll = 0; eb.parent = prev; eb.use_deform = True
+        eb.use_connect = i > 0; prev = eb
+    bpy.ops.object.mode_set(mode='OBJECT')
+def weight_chain(vidx, names, pts, root, blend0=0.25):
+    # weight by projection onto the polyline; first fraction blends with the root bone so the base stays attached
+    L = [0]; segs = list(zip(pts[:-1], pts[1:]))
+    for a, b in segs: L.append(L[-1] + (b - a).length)
+    for n in names:
+        if n in body.vertex_groups: body.vertex_groups.remove(body.vertex_groups[n])
+        body.vertex_groups.new(name=n)
+    allg = [g for g in body.vertex_groups]
+    for vi in vidx:
+        co = BW @ body.data.vertices[vi].co; best = None
+        for i, (a, b) in enumerate(segs):
+            ab = b - a; t = max(0, min(1, (co - a).dot(ab) / ab.length_squared)); d = (a + ab * t - co).length
+            if best is None or d < best[0]: best = (d, i, t)
+        _, i, t = best; s_ = (L[i] + t * (L[i + 1] - L[i])) / L[-1]
+        for g in allg: g.remove([vi])
+        f = s_ * len(names) - 0.5; i0 = max(0, min(len(names) - 1, int(math.floor(f)))); i1 = min(len(names) - 1, i0 + 1); k = max(0, min(1, f - i0))
+        wr = max(0, 1 - s_ / blend0) if blend0 > 0 else 0
+        body.vertex_groups[names[i0]].add([vi], (1 - k) * (1 - wr), 'ADD'); body.vertex_groups[names[i1]].add([vi], k * (1 - wr), 'ADD')
+        if wr > 0: body.vertex_groups[root].add([vi], wr, 'ADD')
+if 'tail' in cfg:
+    tc = cfg['tail'] if isinstance(cfg['tail'], dict) else {}
+    hp = A.bones['Hips'].head_local; ch = A.bones['Chest'].head_local; sh = s18
+    vidx = []; cos = []
+    for v in body.data.vertices:
+        co = BW @ v.co
+        if co.y > hp.y + tc.get('back', 0.08) * sh and co.z < ch.z and core_dist(co, CORE) > tc.get('r', 0.09) * sh:
+            vidx.append(v.index); cos.append(co)
+    if vidx:
+        root = Vector((hp.x, hp.y + 0.06 * sh, hp.z - 0.02 * sh))
+        # order along the tail by graph distance (BFS over mesh edges inside the tail set)
+        S = set(vidx); adj = {i: [] for i in vidx}
+        for e in body.data.edges:
+            a, b = e.vertices
+            if a in S and b in S: adj[a].append(b); adj[b].append(a)
+        start = min(vidx, key=lambda i: ((BW @ body.data.vertices[i].co) - root).length)
+        dist = {start: 0.0}; fr = [start]
+        import heapq; hq = [(0.0, start)]
+        while hq:
+            d0, i = heapq.heappop(hq)
+            if d0 > dist[i]: continue
+            for j in adj[i]:
+                nd = d0 + ((BW @ body.data.vertices[i].co) - (BW @ body.data.vertices[j].co)).length
+                if nd < dist.get(j, 1e9): dist[j] = nd; heapq.heappush(hq, (nd, j))
+        far = {i: d for i, d in dist.items()}; vidx = list(far); mx = max(far.values())
+        N = tc.get('bones', 4); pts = [root]
+        for k in range(1, N + 1):
+            lo, hi = (mx * (k - 0.35) / N, mx * (k + 0.35) / N) if k < N else (mx * 0.97, mx * 1.01)
+            sel = [BW @ body.data.vertices[i].co for i, d in far.items() if lo <= d <= hi]
+            if not sel: sel = [pts[-1] + Vector((0, 0.1 * sh, 0))]
+            pts.append(sum(sel, Vector()) / len(sel))
+        names = ['Tail%d' % (k + 1) for k in range(N)]
+        add_chain(names, pts, 'Hips'); weight_chain(vidx, names, pts, 'Hips')
+        print('tail verts', len(vidx), 'len', round(mx, 2))
+if 'wings' in cfg:
+    wc = cfg['wings'] if isinstance(cfg['wings'], dict) else {}
+    ch = A.bones['Chest'].head_local; nk = A.bones['Neck'].head_local; sh = s18
+    arms = ['Shoulder.L', 'UpperArm.L', 'LowerArm.L', 'Hand.L', 'Shoulder.R', 'UpperArm.R', 'LowerArm.R', 'Hand.R']
+    def finger_d(co):   # hands + fingers (the Hand bone stops at the knuckles)
+        d = 9
+        for s_ in 'LR':
+            h = A.bones['Hand.' + s_].head_local; e = A.bones['HandEnd.' + s_].head_local if 'HandEnd.' + s_ in A.bones else A.bones['Hand.' + s_].tail_local
+            d = min(d, segd(co, h, h + (e - h) * 2.6))
+        return d
+    # wing membranes are skinned by the auto-rigger to the torso, so: torso-weighted verts that sit out where only arms should be
+    TORSO = {'Chest', 'Spine1', 'Spine', 'Neck', 'Shoulder.L', 'Shoulder.R'}
+    vgn = {g.index: g.name for g in body.vertex_groups}
+    hipz = A.bones['Hips'].head_local.z
+    for side, sg in (('L', 1), ('R', -1)):
+        shx = abs(A.bones['UpperArm.' + side].head_local.x - ch.x)
+        vidx = []
+        for v in body.data.vertices:
+            co = BW @ v.co
+            if sg * (co.x - ch.x) < wc.get('minx', 0.8) * shx or co.z < hipz: continue
+            tw = sum(g.weight for g in v.groups if vgn.get(g.group) in TORSO); aw = sum(g.weight for g in v.groups if vgn.get(g.group, '').startswith(('UpperArm', 'LowerArm', 'Hand')))
+            if tw + aw > 0.6 and finger_d(co) > wc.get('rf', 0.08) * sh and core_dist(co, arms) > wc.get('r', 0.07) * sh: vidx.append(v.index)
+        if not vidx: continue
+        cs = [BW @ body.data.vertices[i].co for i in vidx]
+        base = Vector((ch.x + sg * 0.07 * sh, ch.y + 0.1 * sh, (ch.z + nk.z) / 2))
+        tip = max(cs, key=lambda c: (c - base).length); mid = base.lerp(tip, 0.5)
+        names = ['Wing1.' + side, 'Wing2.' + side]; pts = [base, mid, tip]
+        add_chain(names, pts, 'Chest'); weight_chain(vidx, names, pts, 'Chest', 0.12)
+        print('wing', side, len(vidx), 'span', round((tip - base).length, 2))
+# casters/throwers without a gun: projectiles leave from the right hand
+if cfg.get('muzzleHand') and not any(w['bone'] == 'Weapon' for w in cfg.get('weapons', [])):
+    sd = cfg['muzzleHand']; he = A.bones['HandEnd.' + sd].head_local if 'HandEnd.' + sd in A.bones else A.bones['Hand.' + sd].tail_local
+    empty('muzzle', 'Hand.' + sd, Matrix.Translation(he))
 # eye
 hd = REST['Head'].to_translation(); ht = A.bones['HeadEnd'].head_local if 'HeadEnd' in A.bones else hd + Vector((0, 0, 0.17 * s18))
 ez = hd.z + 0.48 * (ht.z - hd.z); ey = (headfront.y if headfront else hd.y - 0.06 * s18) + 0.02 * s18

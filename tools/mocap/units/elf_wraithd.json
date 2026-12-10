@@ -1,0 +1,37 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/rig_elf_wraithd.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/elf_wraithd.blend",
+ "height": 1.94,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "R",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_sabre.glb",
+   "scale": 0.85,
+   "hold": "sword",
+   "grip": [
+    0.38,
+    0.0
+   ],
+   "muzzle": [
+    -0.5,
+    0.03
+   ]
+  },
+  {
+   "bone": "Weapon2",
+   "hand": "L",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_sabre.glb",
+   "scale": 0.85,
+   "hold": "sword",
+   "grip": [
+    0.38,
+    0.0
+   ],
+   "muzzle": [
+    -0.5,
+    0.03
+   ]
+  }
+ ]
+}

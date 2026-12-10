@@ -1,0 +1,37 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/rig_reptile_raptor.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/reptile_raptor.blend",
+ "height": 1.93,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "R",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_macuahuitl.glb",
+   "scale": 0.9,
+   "hold": "sword",
+   "grip": [
+    0.32,
+    0.0
+   ],
+   "muzzle": [
+    -0.5,
+    0.0
+   ]
+  },
+  {
+   "bone": "Weapon2",
+   "hand": "L",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_macuahuitl.glb",
+   "scale": 0.9,
+   "hold": "sword",
+   "grip": [
+    0.32,
+    0.0
+   ],
+   "muzzle": [
+    -0.5,
+    0.0
+   ]
+  }
+ ]
+}

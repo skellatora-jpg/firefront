@@ -1,0 +1,22 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/rig_demon_succubus.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/demon_succubus.blend",
+ "height": 1.9,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "R",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_dagger.glb",
+   "scale": 0.55,
+   "hold": "sword",
+   "grip": [
+    0.33,
+    0.0
+   ],
+   "muzzle": [
+    -0.48,
+    0.05
+   ]
+  }
+ ]
+}

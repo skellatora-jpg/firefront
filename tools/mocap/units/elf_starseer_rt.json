@@ -1,0 +1,56 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/elf_starseer.blend",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/out/elf_starseer.glb",
+ "style": "hand",
+ "clips": {
+  "idle": {
+   "src": "idle",
+   "posture": [
+    14,
+    -3
+   ]
+  },
+  "walk": {
+   "src": "walking"
+  },
+  "run": {
+   "src": "running"
+  },
+  "aim": {
+   "src": "combatidle"
+  },
+  "attack": {
+   "src": "cast",
+   "range": [
+    30,
+    63
+   ],
+   "loop": false
+  },
+  "hit": {
+   "src": "hit",
+   "w": "free",
+   "ground": "clamp",
+   "loop": false
+  },
+  "death": {
+   "src": "deathback",
+   "w": "free",
+   "release": 0.3,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.7
+  },
+  "death2": {
+   "src": "blown",
+   "w": "free",
+   "release": 0.2,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.45
+  }
+ },
+ "skirt": 1.0
+}

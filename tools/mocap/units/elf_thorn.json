@@ -1,0 +1,22 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/rig_elf_thorn.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/elf_thorn.blend",
+ "height": 1.84,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "L",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_longbow.glb",
+   "scale": 1.45,
+   "hold": "bow",
+   "grip": [
+    0.0,
+    0.07
+   ],
+   "muzzle": [
+    0.0,
+    0.07
+   ]
+  }
+ ]
+}

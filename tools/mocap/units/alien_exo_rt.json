@@ -1,0 +1,65 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/alien_exo.blend",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/out/alien_exo.glb",
+ "style": "rifle2h",
+ "clips": {
+  "idle": {
+   "src": "idle",
+   "w": "low"
+  },
+  "walk": {
+   "src": "riflewalk",
+   "w": "mocap",
+   "stab": 0.5
+  },
+  "run": {
+   "src": "riflerun",
+   "w": "mocap"
+  },
+  "aim": {
+   "src": "rifleaim",
+   "range": [
+    0,
+    6
+   ],
+   "pingpong": 2.0,
+   "w": "mocap",
+   "stab": 0.7
+  },
+  "attack": {
+   "src": "rifleaim",
+   "hold": 2,
+   "len": 0.42,
+   "w": "mocap",
+   "stab": 0.8,
+   "kick": 0.03,
+   "kickRot": 4,
+   "loop": false
+  },
+  "hit": {
+   "src": "hit",
+   "w": "chest",
+   "ground": "clamp",
+   "loop": false
+  },
+  "death": {
+   "src": "deathback",
+   "w": "chest",
+   "release": 0.3,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.7
+  },
+  "death2": {
+   "src": "blown",
+   "w": "chest",
+   "release": 0.2,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.45
+  }
+ },
+ "gunBack": 0.15
+}

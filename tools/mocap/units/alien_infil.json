@@ -1,0 +1,22 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/rig_alien_infil.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/alien_infil.blend",
+ "height": 1.58,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "R",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_plasmapistol.glb",
+   "scale": 0.42,
+   "hold": "gun",
+   "grip": [
+    0.37,
+    -0.1
+   ],
+   "muzzle": [
+    -0.5,
+    0.02
+   ]
+  }
+ ]
+}

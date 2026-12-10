@@ -1,0 +1,22 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/rig_reptile_sunpriest.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/reptile_sunpriest.blend",
+ "height": 2.23,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "R",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_sunstaff.glb",
+   "scale": 2.0,
+   "hold": "staff",
+   "grip": [
+    0.12,
+    0.0
+   ],
+   "muzzle": [
+    -0.4,
+    0.0
+   ]
+  }
+ ]
+}
