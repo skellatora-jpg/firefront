@@ -122,9 +122,33 @@ class Game {
     const S = this.sides[side], R = RESEARCH.find(r => r.id === id); if (!R || S.done[id] || S.researching || S.req < R.cost || (R.req && !S.done[R.req])) return false;
     S.req -= R.cost; S.researching = { id, t: R.time, max: R.time }; if (!S.ai) _snd('research'); return true;
   }
-  orderSquad(sq, o = {}) { if (!sq || !sq.alive) return false; if (o.lane !== undefined && o.lane >= 0 && o.lane < this.lanes.length) sq.lane = o.lane; if (o.stance && STANCES[o.stance]) sq.stance = o.stance; sq.manualT = 0; sq.order = null; sq.waitT = 0; sq.path = null; this.cmd[sq.side] && this.cmd[sq.side].assign(); return true; }
-  moveSquad(sq, x, y) { if (!sq || !sq.alive) return false; [x, y] = this.world.nearestWalkable(x, y, sq.leader.mode, 6); sq.order = { type: 'move', x, y }; sq.manualT = this.time + 20; sq.path = null; sq.state = 'move'; sq.rally = null; return true; }
-  retreatSquad(sq) { if (!sq || !sq.alive) return false; const [x, y] = sq.center(); sq.rally = this.rallyPoint(sq.side, x, y); sq.retreatT = this.time; sq.state = 'retreat'; sq.manualT = 0; return true; }
+  orderSquad(sq, o = {}) { if (!sq || !sq.alive) return false; if (o.lane !== undefined && o.lane >= 0 && o.lane < this.lanes.length) sq.lane = o.lane; if (o.stance && STANCES[o.stance]) sq.stance = o.stance; sq.manualT = 0; sq.order = null; sq.focus = null; sq.waitT = 0; sq.path = null; this.cmd[sq.side] && this.cmd[sq.side].assign(); return true; }
+  moveSquad(sq, x, y) { return this.commandMove([sq], x, y); }
+  // manual (RTS-style) control: squads stay under player command until released
+  commandMove(list, x, y, amove) {
+    list = list.filter(s => s && s.alive); if (!list.length) return false;
+    let cx = 0, cy = 0; for (const s of list) { const c = s.center(); cx += c[0]; cy += c[1]; } cx /= list.length; cy /= list.length;
+    const a = Math.atan2(y - cy, x - cx), fx = Math.cos(a), fy = Math.sin(a), lx = -fy, ly = fx;
+    const n = list.length, cols = Math.min(n, Math.max(1, Math.ceil(Math.sqrt(n * 2)))), gap = 64;
+    const byLat = list.slice().sort((p, q) => { const P = p.center(), Q = q.center(); return ((P[0] - cx) * lx + (P[1] - cy) * ly) - ((Q[0] - cx) * lx + (Q[1] - cy) * ly); });
+    const rows = Math.ceil(n / cols);
+    // fill rows front-to-back, keeping each squad's left/right order
+    const order = byLat.map((s, i) => ({ s, i })); order.sort((p, q) => (p.s.def.range < 45 ? 0 : 1) - (q.s.def.range < 45 ? 0 : 1) || p.i - q.i);
+    order.forEach(({ s }, k) => {
+      const r = Math.floor(k / cols), inRow = Math.min(cols, n - r * cols), c = k % cols; const lat = (c - (inRow - 1) / 2) * gap, fw = -r * gap * 0.9 + (rows - 1) * gap * 0.45;
+      let tx = x + lx * lat + fx * fw, ty = y + ly * lat + fy * fw; [tx, ty] = this.world.nearestWalkable(tx, ty, s.leader.mode, 6);
+      s.order = { type: amove ? 'amove' : 'move', x: tx, y: ty, face: a, force: !amove, manual: true }; s.manualT = Infinity; s.path = null; s.rally = null; s.focus = null; s.waitT = 0;
+      if (s.state === 'retreat' || s.state === 'reinforce' || s.state === 'idle' || s.state === 'hold') s.state = 'move';
+    });
+    return true;
+  }
+  commandAttack(list, target) {
+    list = list.filter(s => s && s.alive); if (!list.length || !target) return false;
+    for (const s of list) { s.order = { type: 'attack', target, manual: true, x: target.x !== undefined ? target.x : target.center()[0], y: target.y !== undefined ? target.y : target.center()[1] }; s.manualT = Infinity; s.path = null; s.rally = null; s.focus = target; s.targetSquad = target.units ? target : null; if (s.state === 'retreat' || s.state === 'reinforce') s.state = 'move'; }
+    return true;
+  }
+  releaseSquad(sq) { if (!sq || !sq.alive) return false; sq.manualT = 0; sq.order = null; sq.focus = null; sq.path = null; sq.waitT = 0; this.cmd[sq.side] && this.cmd[sq.side].assign(); return true; }
+  retreatSquad(sq) { if (!sq || !sq.alive) return false; const [x, y] = sq.center(); sq.rally = this.rallyPoint(sq.side, x, y); sq.retreatT = this.time; sq.state = 'retreat'; sq.manualT = 0; sq.focus = null; return true; }
   rallyPoint(side, x, y) {
     if (side > 1) return [x, y]; const h = this.hq[side]; let best = [h.x + (side ? -150 : 150), h.y], bd = U.dist(x, y, best[0], best[1]);
     for (const o of this.objectives) if (o.owner === side && o.spawn && !o.contested) { const behind = side === 0 ? o.x < x + 60 : o.x > x - 60; if (!behind) continue; const d = U.dist(x, y, o.x, o.y); if (d < bd) { bd = d; best = [o.x + (side ? 40 : -40), o.y]; } }

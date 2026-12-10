@@ -207,13 +207,26 @@ const UI = {
   },
   laneT(l, o) { const P = l.pts; if (!P || P.length < 2) return 0.5; let best = 0, bd = 1e18, acc = 0, tot = 0; for (let i = 0; i < P.length - 1; i++) tot += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); for (let i = 0; i < P.length - 1; i++) { const [ax, ay] = P[i], [bx, by] = P[i + 1]; const L = Math.hypot(bx - ax, by - ay) || 1; let t = ((o.x - ax) * (bx - ax) + (o.y - ay) * (by - ay)) / (L * L); t = Math.max(0, Math.min(1, t)); const d = Math.hypot(o.x - ax - (bx - ax) * t, o.y - ay - (by - ay) * t); if (d < bd) { bd = d; best = (acc + t * L) / tot; } acc += L; } return best; },
   updateSel() {
-    const g = this.game, sq = g.selected, box = $('#sel'); if (!sq || !sq.alive) { if (box.innerHTML) box.innerHTML = ''; g.selected = null; this.selSig = ''; return; }
+    const g = this.game, box = $('#sel'); const multi = this.mySel();
+    if (multi.length > 1) {
+      if (!multi.includes(g.selected)) { g.selected = multi[0]; }
+      const sig = 'M' + multi.map(s => s.id + ':' + s.units.filter(u => u.alive).length + ':' + (s.order && s.order.manual ? s.order.type : '-')).join(','); if (sig === this.selSig) return; this.selSig = sig;
+      const men = multi.reduce((a, s) => a + s.units.filter(u => u.alive).length, 0); const man = multi.filter(s => s.manualT > g.time).length;
+      box.innerHTML = `<h4><span>${multi.length} squads</span><small>${men} units</small></h4><small>${man ? man + ' under your command' : 'commander control'} · right-click to move / attack</small><div class="row sel-chips">${multi.map(s => `<button data-one="${s.id}" title="${s.def.name}">${s.def.name.split(' ').slice(-1)[0]} <b>${s.units.filter(u => u.alive).length}</b></button>`).join('')}</div><div class="row"><button data-am="1">Attack-move (B)</button><button data-auto="1">Auto (G)</button><button data-rt="1">Retreat (R)</button></div>`;
+      box.querySelectorAll('[data-one]').forEach(b => b.onclick = () => { const s = multi.find(x => x.id === +b.dataset.one); if (s) { this.setSel([s]); R3D.camFocus(...s.center()); } this.click(); });
+      box.querySelector('[data-am]').onclick = () => { this.amoveArm = true; this.click(); };
+      box.querySelector('[data-auto]').onclick = () => { for (const s of multi) g.releaseSquad(s); this.selSig = ''; this.click(); };
+      box.querySelector('[data-rt]').onclick = () => { for (const s of multi) g.retreatSquad(s); this.selSig = ''; this.click(); };
+      return;
+    }
+    const sq = g.selected; if (!sq || !sq.alive) { if (box.innerHTML) box.innerHTML = ''; g.selected = multi[0] || null; this.selSig = ''; return; }
     const d = sq.def, alive = sq.units.filter(u => u.alive); const hp = alive.reduce((a, u) => a + u.hp, 0) / Math.max(1, sq.units.length * alive[0]?.maxHp || 1); const mine = sq.side === 0 && !g.opt.aivai; const ST = typeof STANCES !== 'undefined' ? STANCES : {};
-    const sig = [sq.id, alive.length, Math.round(hp * 20), sq.state, sq.stance, sq.lane, sq.rank, Math.round(sq.morale / 10), sq.pin].join(','); if (sig === this.selSig) return; this.selSig = sig;
-    box.innerHTML = `<h4><span>${d.name}</span><small>${typeof RANKS !== 'undefined' ? RANKS[sq.rank || 0] : ''}</small></h4><small>${FACTIONS[d.faction].short} · ${alive.length}/${sq.units.length} alive · ${sq.state || ''}${sq.pin ? ' · ' + ['', 'suppressed', 'PINNED'][sq.pin] : ''}${sq.broken ? ' · BROKEN' : ''}</small><div class="hpb"><i style="width:${Math.round(hp * 100)}%"></i></div><small>Morale ${Math.round(sq.morale ?? 100)} · Kills ${sq.kills || 0}${sq.lane !== undefined ? ' · ' + ((g.lanes && g.lanes[sq.lane] && g.lanes[sq.lane].name) || 'Lane ' + (sq.lane + 1)) : ''}</small>${mine ? `<div class="row">${Object.keys(ST).map(k => `<button data-st="${k}" class="${sq.stance === k ? 'on' : ''}">${ST[k].name}</button>`).join('')}</div><div class="row">${(g.lanes || []).map((l, i) => `<button data-ln="${i}" class="${sq.lane === i ? 'on' : ''}">${l.name || 'Lane ' + (i + 1)}</button>`).join('')}<button data-rt="1">Retreat</button></div>` : ''}<div class="row"><button data-ps="1">Possess (F)</button></div>`;
+    const manual = mine && sq.manualT > g.time; const sig = [manual, sq.order && sq.order.type, sq.id, alive.length, Math.round(hp * 20), sq.state, sq.stance, sq.lane, sq.rank, Math.round(sq.morale / 10), sq.pin].join(','); if (sig === this.selSig) return; this.selSig = sig;
+    box.innerHTML = `<h4><span>${d.name}</span><small>${typeof RANKS !== 'undefined' ? RANKS[sq.rank || 0] : ''}</small></h4><small>${FACTIONS[d.faction].short} · ${alive.length}/${sq.units.length} alive · ${sq.state || ''}${sq.pin ? ' · ' + ['', 'suppressed', 'PINNED'][sq.pin] : ''}${sq.broken ? ' · BROKEN' : ''}</small><div class="hpb"><i style="width:${Math.round(hp * 100)}%"></i></div><small>Morale ${Math.round(sq.morale ?? 100)} · Kills ${sq.kills || 0}${sq.lane !== undefined ? ' · ' + ((g.lanes && g.lanes[sq.lane] && g.lanes[sq.lane].name) || 'Lane ' + (sq.lane + 1)) : ''}</small>${mine ? `<div class="row">${Object.keys(ST).map(k => `<button data-st="${k}" class="${sq.stance === k ? 'on' : ''}">${ST[k].name}</button>`).join('')}</div><div class="row">${(g.lanes || []).map((l, i) => `<button data-ln="${i}" class="${sq.lane === i ? 'on' : ''}">${l.name || 'Lane ' + (i + 1)}</button>`).join('')}<button data-rt="1">Retreat</button></div>${manual ? `<div class="row"><small style="color:#ffd040">UNDER YOUR COMMAND · ${({ move: 'moving', amove: 'attack-moving', attack: 'attacking', defend: 'holding position' })[sq.order && sq.order.type] || 'awaiting orders'}</small><button data-auto="1">Auto (G)</button></div>` : ''}` : ''}<div class="row"><button data-ps="1">Possess (F)</button></div>`;
     box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { g.orderSquad ? g.orderSquad(sq, { stance: b.dataset.st }) : (sq.stance = b.dataset.st); this.selSig = ''; this.click(); });
     box.querySelectorAll('[data-ln]').forEach(b => b.onclick = () => { g.orderSquad ? g.orderSquad(sq, { lane: +b.dataset.ln }) : (sq.lane = +b.dataset.ln); this.selSig = ''; this.click(); });
     box.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { if (g.retreatSquad) g.retreatSquad(sq); this.click(); });
+    box.querySelectorAll('[data-auto]').forEach(b => b.onclick = () => { g.releaseSquad(sq); this.selSig = ''; this.click(); });
     box.querySelector('[data-ps]').onclick = () => { const u = (g.selUnit && g.selUnit.alive) ? g.selUnit : alive[0]; if (u) this.possess(u); };
   },
   drawMinimap() {
@@ -230,14 +243,16 @@ const UI = {
   drawOverlay(dt) {
     const c = R3D.octx; if (!c) return; const d = R3D.odpr || 1; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, R3D.vw, R3D.vh); const g = this.game || this.bg; if (!g || !R3D.units) return; if (!this.game) return; const o = {}; const fp = R3D.fp && R3D.fp.active;
     const sel = g.selected; c.font = '600 11px Bahnschrift, Oswald, sans-serif'; c.textAlign = 'center';
-    if (!fp) for (const sq of g.squads) { if (!sq.alive) continue; const vis = sq === sel || sq.units.some(u => u.alive && (u.hitT > 0 || u.hp < u.maxHp * 0.999)) || R3D.cam.dist < 30; if (!vis) continue;
+    if (!fp) for (const sq of g.squads) { if (!sq.alive) continue; const isSel = sq === sel || (g.selection && g.selection.includes(sq)); const vis = isSel || sq.units.some(u => u.alive && (u.hitT > 0 || u.hp < u.maxHp * 0.999)) || R3D.cam.dist < 30; if (!vis) continue;
       for (const u of sq.units) { if (!u.alive) continue; const v = R3D.units.view(u); if (!v || v.hidden || !v.vis) continue; R3D.projectY(u.x, u.y, v.root.position.y + v.h + 0.45 + (u.def.fly ? (v.info && v.info.hover || 0) : 0), o); if (!o.vis) continue; const w = u.def.vehicle ? 34 : 20; const k = u.hp / u.maxHp; c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(o.x - w / 2 - 1, o.y - 1, w + 2, 5); c.fillStyle = u.side === 0 ? (k > 0.5 ? '#6ad06a' : k > 0.25 ? '#e0c040' : '#e05a3a') : (k > 0.5 ? '#ff7060' : '#c03020'); c.fillRect(o.x - w / 2, o.y, w * k, 3); if (u.shield > 0) { c.fillStyle = '#7ac0ff'; c.fillRect(o.x - w / 2, o.y - 3, w * u.shield / (u.maxShield || 1), 2); } }
-      if (sq === sel || (sq.rank > 0 && R3D.cam.dist < 40)) { const L = sq.units.find(u => u.alive); const v = L && R3D.units.view(L); if (v) { R3D.projectY(L.x, L.y, v.root.position.y + v.h + 1.1 + (L.def.fly ? (v.info && v.info.hover || 0) : 0), o); if (o.vis) { c.fillStyle = '#ffd040'; c.fillText((sq.rank ? '★'.repeat(sq.rank) + ' ' : '') + (sq === sel ? sq.def.name : '') + (sq.pin === 2 ? ' · PINNED' : sq.broken ? ' · BROKEN' : ''), o.x, o.y); } } } }
+      if (isSel || (sq.rank > 0 && R3D.cam.dist < 40)) { const L = sq.units.find(u => u.alive); const v = L && R3D.units.view(L); if (v) { R3D.projectY(L.x, L.y, v.root.position.y + v.h + 1.1 + (L.def.fly ? (v.info && v.info.hover || 0) : 0), o); if (o.vis) { c.fillStyle = '#ffd040'; c.fillText((sq.rank ? '★'.repeat(sq.rank) + ' ' : '') + (sq === sel ? sq.def.name : '') + (sq.pin === 2 ? ' · PINNED' : sq.broken ? ' · BROKEN' : ''), o.x, o.y); } } } }
     for (const s of g.structs) { if (!s.alive || s.hp >= s.maxHp) continue; R3D.project(s.x, s.y, s.kind === 'hq' ? 10 : 4.5, o); if (!o.vis) continue; const w = s.kind === 'hq' ? 90 : 46; c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(o.x - w / 2 - 1, o.y - 1, w + 2, 6); c.fillStyle = s.side === 0 ? '#4aa8ff' : '#ff5a4a'; c.fillRect(o.x - w / 2, o.y, w * s.hp / s.maxHp, 4); }
     c.font = '700 13px Bahnschrift, Oswald, sans-serif'; for (const t of R3D.fx.texts) { R3D.project(t.x, t.y, 2.2 + t.t * 1.4, o); if (!o.vis) continue; c.globalAlpha = Math.min(1, (t.life - t.t) * 2); c.fillStyle = '#000'; c.fillText(t.s, o.x + 1, o.y + 1); c.fillStyle = t.col; c.fillText(t.s, o.x, o.y); } c.globalAlpha = 1;
     if (!fp) for (const ob of g.objectives) { R3D.project(ob.x, ob.y, 7.4, o); if (!o.vis) continue; c.font = '600 12px Bahnschrift, Oswald, sans-serif'; c.fillStyle = 'rgba(0,0,0,.65)'; const tw = c.measureText(ob.name || '').width + 10; c.fillRect(o.x - tw / 2, o.y - 13, tw, 17); c.fillStyle = ob.owner === 0 ? '#9ad0ff' : ob.owner === 1 ? '#ffa090' : '#eee'; c.fillText(ob.name || '', o.x, o.y); }
     if (this.powerArm >= 0 && this.mouse && this.game) { const p = FACTIONS[g.sides[0].faction].powers[this.powerArm]; const [wx, wy] = R3D.screenToWorld(this.mouse.x, this.mouse.y); c.strokeStyle = '#ffd040'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; R3D.project(wx + Math.cos(a) * p.radius, wy + Math.sin(a) * p.radius, 0.2, o); i ? c.lineTo(o.x, o.y) : c.moveTo(o.x, o.y); } c.stroke(); }
-    if (this.dragBox) { const b = this.dragBox; c.strokeStyle = '#ffd040'; c.strokeRect(Math.min(b.x0, b.x1), Math.min(b.y0, b.y1), Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0)); }
+    if (!fp && g.selection) { c.lineWidth = 1.5; c.setLineDash([6, 5]); const a = {}, b = {}; for (const sq of g.selection) { const o2 = sq.order; if (!sq.alive || sq.side !== 0 || !o2 || !o2.manual || o2.type === 'defend') continue; const [cx, cy] = sq.center(); const tx = o2.target ? (o2.target.units ? o2.target.center()[0] : o2.target.x) : o2.x, ty = o2.target ? (o2.target.units ? o2.target.center()[1] : o2.target.y) : o2.y; R3D.project(cx, cy, 0.3, a); R3D.project(tx, ty, 0.3, b); if (!a.vis || !b.vis) continue; c.strokeStyle = o2.type === 'attack' ? 'rgba(255,80,60,.8)' : o2.type === 'amove' ? 'rgba(255,150,60,.8)' : 'rgba(255,224,96,.75)'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.beginPath(); c.arc(b.x, b.y, 4, 0, 7); c.stroke(); } c.setLineDash([]); }
+    if (this.amoveArm && this.mouse) { c.strokeStyle = '#ff9040'; c.lineWidth = 2; const m = this.mouse; c.beginPath(); c.arc(m.x, m.y, 12, 0, 7); c.moveTo(m.x - 18, m.y); c.lineTo(m.x + 18, m.y); c.moveTo(m.x, m.y - 18); c.lineTo(m.x, m.y + 18); c.stroke(); c.fillStyle = '#ff9040'; c.fillText('ATTACK-MOVE', m.x, m.y + 32); }
+    if (this.dragBox) { const b = this.dragBox; c.fillStyle = 'rgba(255,208,64,.08)'; c.fillRect(Math.min(b.x0, b.x1), Math.min(b.y0, b.y1), Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0)); c.lineWidth = 1.5; c.strokeStyle = '#ffd040'; c.strokeRect(Math.min(b.x0, b.x1), Math.min(b.y0, b.y1), Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0)); }
   },
   // ---------- portraits, dialogue, reactions ----------
   portraitFrame(p, dt) { p.mv.frame(dt); if (p.bubT > 0) { p.bubT -= dt; if (p.bubT <= 0) { p.bub.classList.remove('on'); p.box.classList.remove('talking'); } } },
@@ -292,6 +307,26 @@ const UI = {
     const hot = (g.hot || []).filter(h => g.time - h.t < 6); let best = null, bs = -1; for (const h of hot) { let s = 0; for (const o of hot) if (Math.hypot(o.x - h.x, o.y - h.y) < 300) s += o.w || 1; if (s > bs) { bs = s; best = h; } }
     if (best) R3D.camFocus(best.x, best.y); else { const us = g.units.filter(u => u.alive); if (us.length) { const u = U.pick(us); R3D.camFocus(u.x, u.y); } }
   },
+  // ---------- selection & manual command ----------
+  mySel() { const g = this.game; if (!g) return []; g.selection = (g.selection || []).filter(s => s.alive && s.units.some(u => u.alive)); return g.selection.filter(s => s.side === 0 && !g.opt.aivai); },
+  setSel(list, add) {
+    const g = this.game; if (!g) return; let L = add ? (g.selection || []).slice() : []; for (const s of list) if (!L.includes(s)) L.push(s);
+    g.selection = L; g.selected = L[0] || null; g.selUnit = g.selected ? g.selected.units.find(u => u.alive) : null; this.selSig = '';
+  },
+  boxSelect(b, add) {
+    const g = this.game, o = {}; const x0 = Math.min(b.x0, b.x1), x1 = Math.max(b.x0, b.x1), y0 = Math.min(b.y0, b.y1), y1 = Math.max(b.y0, b.y1); const hit = [];
+    for (const sq of g.squads) { if (!sq.alive || sq.side !== 0) continue; for (const u of sq.units) { if (!u.alive) continue; const v = R3D.units.view(u); R3D.project(u.x, u.y, (v ? v.root.position.y + v.h * 0.5 : 1), o); if (o.vis && o.x >= x0 && o.x <= x1 && o.y >= y0 && o.y <= y1) { hit.push(sq); break; } } }
+    if (hit.length) { this.setSel(hit, add); this.click(); if (typeof VoiceLines !== 'undefined' && VoiceLines.select) try { VoiceLines.select(g, hit[0]); } catch (er) { } } else if (!add) this.setSel([]);
+  },
+  structAt(wx, wy) { const g = this.game; let best = null, bd = 1e9; for (const s of g.structs) { if (!s.alive) continue; const d = U.dist(wx, wy, s.x, s.y); if (d < s.r + 18 && d < bd) { bd = d; best = s; } } return best; },
+  command(sx, sy, amove) {
+    const g = this.game, sel = this.mySel(); if (!sel.length) return false; const [wx, wy] = R3D.screenToWorld(sx, sy);
+    const u = R3D.unitAt(sx, sy); const st = !u && this.structAt(wx, wy);
+    const tgt = u && u.side !== 0 && u.squad ? u.squad : st && st.side !== 0 && st.side !== 2 ? st : null;
+    if (tgt) { g.commandAttack(sel, tgt); const p = tgt.units ? tgt.center() : [tgt.x, tgt.y]; R3D.fx.ring(p[0], p[1], tgt.isStruct ? tgt.r : 30, 8, 0xff4030, 0.6); this.toast(sel.length > 1 ? `${sel.length} squads attacking` : `Attacking ${tgt.def ? tgt.def.name : 'target'}`); }
+    else { g.commandMove(sel, wx, wy, amove); for (const s of sel) R3D.fx.ring(s.order.x, s.order.y, 4, 24, amove ? 0xff9040 : 0xffe060, 0.5); }
+    if (typeof VoiceLines !== 'undefined') VoiceLines.order(g, sel[0]); this.selSig = ''; this.click(); return true;
+  },
   // ---------- input ----------
   bindInput() {
     const cv = this.canvas; const fpA = () => R3D.fp && R3D.fp.active;
@@ -302,16 +337,19 @@ const UI = {
       if (k >= '1' && k <= '9' && pv) { const u = FACTIONS[g.sides[0].faction].units[+k - 1]; if (u) this.buy(u); }
       if ((k === 'q' || k === 'e') && pv) this.powerArm = this.powerArm === 'qe'.indexOf(k) ? -1 : 'qe'.indexOf(k);
       if (k === 'f') { const u = g.selUnit && g.selUnit.alive ? g.selUnit : g.selected && g.selected.units.find(x => x.alive); if (u) this.possess(u); }
-      if (k === 'r' && g.selected && g.selected.side === 0 && pv && g.retreatSquad) g.retreatSquad(g.selected);
+      if (k === 'r' && pv && g.retreatSquad) { const L = this.mySel(); for (const s of L) g.retreatSquad(s); }
+      if (k === 'a' && (e.ctrlKey || e.metaKey) && pv) { this.setSel(g.squads.filter(s => s.alive && s.side === 0)); e.preventDefault(); }
+      if (k === 'g' && pv) { const L = this.mySel(); for (const s of L) g.releaseSquad(s); if (L.length) this.toast('Squads returned to commander control'); this.selSig = ''; }
+      if (k === 'b' && pv) { this.amoveArm = !this.amoveArm && this.mySel().length > 0; }
       if (k === 'h') { const h = g.hq[0]; R3D.camFocus(h.x + 200, h.y); this.manualT = 6; }
       if (k === ' ') { this.setPause(!g.paused); e.preventDefault(); }
       if (k === 'tab') { const s = [0.5, 1, 2, 4]; g.speed = s[(s.indexOf(g.speed) + 1) % s.length]; e.preventDefault(); }
-      if (k === 'escape') { if (this.powerArm >= 0) this.powerArm = -1; else if (g.selected) { g.selected = null; g.selUnit = null; } else this.setPause(!g.paused); }
+      if (k === 'escape') { if (this.powerArm >= 0) this.powerArm = -1; else if (this.amoveArm) this.amoveArm = false; else if (g.selected) this.setSel([]); else this.setPause(!g.paused); }
       if (k === 'c' && g.opt.aivai) { this.noDirector = !this.noDirector; this.toast('Camera director ' + (this.noDirector ? 'off' : 'on')); }
     });
     addEventListener('keyup', e => { const k = e.key.toLowerCase(); this.keys[k] = false; if (R3D.fp) R3D.fp.keys[k] = false; });
     addEventListener('blur', () => { this.keys = {}; if (R3D.fp) { R3D.fp.keys = {}; R3D.fp.fire = false; } });
-    addEventListener('mousemove', e => { this.mouse = { x: e.clientX, y: e.clientY }; if (fpA()) { if (document.pointerLockElement) R3D.fp.onMouseMove(e.movementX, e.movementY); return; } const d = this.drag; if (!d) return; const mx = e.clientX - d.x, my = e.clientY - d.y; if (d.rot) { R3D.camRotate(-mx * 0.006, my * 0.004); d.x = e.clientX; d.y = e.clientY; this.manualT = 6; } else if (d.pan) { if (Math.abs(mx) + Math.abs(my) > 4) d.moved = true; if (d.moved) { const s = R3D.cam.dist * 0.0021; R3D.camPan(-mx * s, -my * s * 1.3); d.x = e.clientX; d.y = e.clientY; this.manualT = 6; } } });
+    addEventListener('mousemove', e => { this.mouse = { x: e.clientX, y: e.clientY }; if (fpA()) { if (document.pointerLockElement) R3D.fp.onMouseMove(e.movementX, e.movementY); return; } const d = this.drag; if (!d) return; const mx = e.clientX - d.x, my = e.clientY - d.y; if (d.box) { if (Math.abs(mx) + Math.abs(my) > 6) d.moved = true; if (d.moved) this.dragBox = { x0: d.x, y0: d.y, x1: e.clientX, y1: e.clientY }; return; } if (d.rot) { R3D.camRotate(-mx * 0.006, my * 0.004); d.x = e.clientX; d.y = e.clientY; this.manualT = 6; } else if (d.pan) { if (Math.abs(mx) + Math.abs(my) > 4) d.moved = true; if (d.moved) { const s = R3D.cam.dist * 0.0021; R3D.camPan(-mx * s, -my * s * 1.3); d.x = e.clientX; d.y = e.clientY; this.manualT = 6; } } });
     cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('mousedown', e => {
       const g = this.game; if (fpA()) { if (!document.pointerLockElement) { try { cv.requestPointerLock(); } catch (er) { } } if (e.button === 0) R3D.fp.fire = true; if (e.button === 2) R3D.fp.ability(0); return; } if (!g) return;
@@ -321,13 +359,17 @@ const UI = {
         const [wx, wy] = R3D.screenToWorld(e.clientX, e.clientY);
         if (this.powerArm >= 0) { if (g.usePower(0, this.powerArm, wx, wy)) { this.powerArm = -1; } else try { Audio.play('hover'); } catch (er) { } return; }
         const u = R3D.unitAt(e.clientX, e.clientY);
-        if (u) { const now = performance.now(); if (this.lastClick && this.lastClick.u === u && now - this.lastClick.t < 400) { this.possess(u); this.lastClick = null; return; } this.lastClick = { u, t: now }; g.selected = u.squad; g.selUnit = u; this.selSig = ''; this.click(); return; }
-        g.selected = null; g.selUnit = null; this.drag = { x: e.clientX, y: e.clientY, pan: true };
+        if (this.amoveArm) { this.amoveArm = false; this.command(e.clientX, e.clientY, true); return; }
+        if (u) { const now = performance.now(); if (this.lastClick && this.lastClick.u === u && now - this.lastClick.t < 400) { this.possess(u); this.lastClick = null; return; } this.lastClick = { u, t: now };
+          if (e.shiftKey && u.side === 0 && g.selection && g.selection.includes(u.squad)) this.setSel(g.selection.filter(s => s !== u.squad)); else this.setSel([u.squad], e.shiftKey && u.side === 0 && (g.selected ? g.selected.side === 0 : true)); g.selUnit = u; this.click(); return; }
+        if (g.opt.aivai) { this.setSel([]); this.drag = { x: e.clientX, y: e.clientY, pan: true }; return; }
+        this.drag = { x: e.clientX, y: e.clientY, box: true, shift: e.shiftKey };
       }
     });
     addEventListener('mouseup', e => {
       if (fpA()) { if (e.button === 0) R3D.fp.fire = false; return; } const d = this.drag; this.drag = null; const g = this.game; if (!g || !d) return;
-      if (d.rclick && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5 && g.selected && g.selected.side === 0 && !g.opt.aivai) { const [wx, wy] = R3D.screenToWorld(e.clientX, e.clientY); const sq = g.selected; if (g.moveSquad) g.moveSquad(sq, wx, wy); else { sq.order = { type: 'manual', x: wx, y: wy }; sq.manualT = g.time + 30; sq.path = null; } if (typeof VoiceLines !== 'undefined') VoiceLines.order(g, sq); R3D.fx.ring(wx, wy, 4, 30, 0xffe060, 0.5); this.click(); }
+      if (d.box) { const b = this.dragBox; this.dragBox = null; if (b && d.moved) this.boxSelect(b, d.shift); else if (!d.shift) this.setSel([]); return; }
+      if (d.rclick && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5 && !g.opt.aivai) { this.amoveArm = false; this.command(e.clientX, e.clientY, e.ctrlKey || e.altKey); }
     });
     cv.addEventListener('wheel', e => { if (fpA()) return; R3D.camZoom(e.deltaY > 0 ? 1.12 : 0.89); this.manualT = 4; e.preventDefault(); }, { passive: false });
     $('#minimap').addEventListener('mousedown', e => { const g = this.game; if (!g) return; const r = e.target.getBoundingClientRect(); const mm = ev => { R3D.camFocus((ev.clientX - r.left) / r.width * g.world.pw, (ev.clientY - r.top) / r.height * g.world.ph, true); this.manualT = 6; }; mm(e); const mv = ev => mm(ev); const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });

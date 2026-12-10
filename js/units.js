@@ -122,6 +122,11 @@ class Unit {
   acquire() {
     const g = this.g, d = this.def, sq = this.squad; const melee = d.range < 45; const rng = this.range();
     if (this.lockedBy && this.lockedBy.alive && U.dist(this.x, this.y, this.lockedBy.x, this.lockedBy.y) < Math.max(60, melee ? 60 : rng)) { this.target = this.lockedBy; return; }
+    const f = sq.focus; // player-chosen target
+    if (f && f.alive) {
+      if (f.isStruct) { if (U.dist(this.x, this.y, f.x, f.y) < rng + f.r + (melee ? 40 : 0)) { this.target = f; return; } }
+      else if (f.units) { let bu = null, bd = 1e9; for (const e of f.units) { if (!e.alive || (melee && !d.fly && e.def.fly && !e.def.static)) continue; const dd = U.dist(this.x, this.y, e.x, e.y); if (dd < bd) { bd = dd; bu = e; } } if (bu && (melee || (bd < rng * 1.05 && this.canSee(bu)))) { this.target = bu; return; } }
+    }
     const leash = melee ? (sq.state === 'engage' ? 230 : 130) : rng * 1.05;
     const pref = sq.targetSquad; const danger = !melee && d.aoe >= 30 && (d.dtype === 'blast' || d.dtype === 'fire');
     let best = null, bs = 1e9, second = null;

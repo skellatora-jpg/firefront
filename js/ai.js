@@ -32,6 +32,27 @@ const SquadAI = {
       sq.rally = g.rallyPoint(side, cx, cy); sq.retreatT = g.time; sq.state = 'retreat'; g.emit({ type: 'state', squad: sq, state: 'retreat', x: cx, y: cy }); g.fx.text(cx, cy, 'FALLING BACK', '#c0d0ff'); return;
     }
     const stance = sq.stance || 'assault';
+    // player commands: forced move ignores enemies (units still return fire), attack hunts the chosen target
+    const mo = sq.order;
+    if (mo && mo.manual && sq.manualT > g.time) {
+      if (mo.type === 'move') {
+        const dist = U.dist(cx, cy, mo.x, mo.y);
+        if (dist > 55) { sq.state = 'move'; sq.targetSquad = null; sq.formation = dist > 500 ? 'column' : 'wedge'; sq.hurry = dist > 260; if (!sq.path || sq.repathT <= 0 || !sq.pathTarget || U.dist(sq.pathTarget[0], sq.pathTarget[1], mo.x, mo.y) > 40) this.setPath(sq, mo.x, mo.y, 0); return; }
+        sq.order = { type: 'defend', x: mo.x, y: mo.y, face: mo.face, manual: true };
+      } else if (mo.type === 'attack') {
+        const t = mo.target, live = t && (t.units ? t.alive && t.units.some(u => u.alive) : t.alive);
+        if (!live) { sq.focus = null; sq.order = { type: 'defend', x: cx, y: cy, manual: true }; }
+        else {
+          const tp = t.units ? t.center() : [t.x, t.y]; mo.x = tp[0]; mo.y = tp[1]; sq.focus = t; sq.targetSquad = t.units ? t : null;
+          const td = U.dist(cx, cy, tp[0], tp[1]); sq.facing = U.ang(cx, cy, tp[0], tp[1]); sq.state = 'engage';
+          this.useAbilities(sq, units, enemiesNear, tp, td, cx, cy);
+          const reach = melee ? (t.r || 0) + 10 : rng * 0.85 + (t.isStruct ? t.r : 0);
+          if (td > reach) { sq.formation = melee ? 'wedge' : 'line'; sq.hurry = true; const k = Math.max(0, (td - reach * 0.9) / td); this.setPath(sq, cx + (tp[0] - cx) * (melee ? 1 : k), cy + (tp[1] - cy) * (melee ? 1 : k), 0); }
+          else { sq.path = null; sq.anchor = [cx, cy]; sq.formation = melee ? 'wedge' : 'line'; }
+          return;
+        }
+      }
+    }
     if (enemiesNear.length) {
       // choose target squad by utility
       let best = null, bs = -1e9, bestU = null; const seen = new Set();
