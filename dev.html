@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>dev</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{position:absolute;inset:0;width:100%;height:100%}#o{pointer-events:none}</style></head><body>
+<canvas id="c"></canvas><canvas id="o"></canvas>
+<script>window.Audio={play(){},setListener(){},init(){},};var Music={play(){},stop(){}};var Voice={say(){}};</script>
+<script src="js/util.js"></script><script src="js/factions.js"></script><script src="js/art.js"></script><script src="sprites/meta.js"></script><script src="js/sprites.js"></script><script src="js/world.js"></script><script src="js/maps.js"></script><script src="js/physics.js"></script><script src="js/units.js"></script><script src="js/ai.js"></script><script src="js/script.js"></script><script src="js/game.js"></script><script src="js/campaign.js"></script>
+<script src="assets/models/manifest.js"></script>
+<script src="js/r3d.js"></script>
+<script>
+const q=new URLSearchParams(location.search); const ui={toast(){},react(){},dirty:false,endScreen(){},dialogue(){}};
+R3D.quality=q.get('q')||'medium'; R3D.init(document.getElementById('c'),document.getElementById('o'));
+const g=window.G=new Game({map:q.get('map')||MAPS[0].id,aivai:true,sides:[{faction:q.get('a')||'human',ai:true},{faction:q.get('b')||'goblin',ai:true}],settings:{}},document.createElement("canvas"),ui);
+R3D.setGame(g); if(q.get('x')){R3D.cam.x=+q.get('x');R3D.cam.z=+q.get('z');} if(q.get('d'))R3D.cam.dist=+q.get('d'); if(q.get('p'))R3D.cam.pitch=+q.get('p'); if(q.get('yaw'))R3D.cam.yaw=+q.get('yaw'); g.speed=+(q.get('speed')||1);
+let last=performance.now(); window.ERR=[]; window.onerror=(m,s,l)=>ERR.push(m+' @'+l);
+function loop(t){ const dt=Math.min(0.05,(t-last)/1000); last=t; try{ g.update(dt); R3D.frame(dt);}catch(e){ if(ERR.length<5) ERR.push(String(e.stack||e)); } window.FRAMES=(window.FRAMES||0)+1; requestAnimationFrame(loop);} requestAnimationFrame(loop);
+addEventListener('wheel',e=>R3D.camZoom(e.deltaY>0?1.1:0.9)); addEventListener('resize',()=>R3D.resize());
+</script></body></html>

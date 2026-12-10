@@ -1,0 +1,5 @@
+node_modules/
+tools/frames/
+assets/models/.env_raw.json
+*.blend1
+__pycache__/

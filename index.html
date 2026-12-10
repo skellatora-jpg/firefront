@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FireFront: War for Kharon's Reach</title>
+<meta name="claude:search" content="FireFront 3D tug-of-war auto battler with 8 factions, rigged Blender models, squad AI, lanes, first-person possession, campaign and skirmish">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas><canvas id="ov"></canvas>
+<div id="shade"></div>
+
+<div id="scr-main" class="screen on">
+  <div class="title" id="logo">
+    <div class="embers" id="embers"></div>
+    <svg viewBox="0 0 1000 240" class="logo-svg" aria-label="FireFront">
+      <defs>
+        <linearGradient id="lgMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset=".38" stop-color="#f2b44a"/><stop offset=".55" stop-color="#b8561a"/><stop offset=".78" stop-color="#5a1c08"/><stop offset="1" stop-color="#2a0c04"/></linearGradient>
+        <linearGradient id="lgSheen" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".47" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset=".53" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          <animateTransform attributeName="gradientTransform" type="translate" from="-1400 0" to="1400 0" dur="5.5s" repeatCount="indefinite"/></linearGradient>
+        <filter id="fFlame" x="-20%" y="-60%" width="140%" height="200%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="3" seed="3" result="n"><animate attributeName="baseFrequency" values="0.012 0.06;0.016 0.09;0.012 0.06" dur="3s" repeatCount="indefinite"/></feTurbulence><feOffset in="n" dy="0" result="n2"><animate attributeName="dy" from="0" to="-240" dur="2.4s" repeatCount="indefinite"/></feOffset><feDisplacementMap in="SourceGraphic" in2="n2" scale="34" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="5"/></filter>
+        <filter id="fGlow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+        <clipPath id="cpText"><text x="500" y="168" text-anchor="middle" class="lt">FIREFRONT</text></clipPath>
+      </defs>
+      <g class="flame" filter="url(#fFlame)"><text x="500" y="160" text-anchor="middle" class="lt" fill="#ff5a10">FIREFRONT</text><text x="500" y="150" text-anchor="middle" class="lt" fill="#ffc040" opacity=".7">FIREFRONT</text></g>
+      <text x="500" y="168" text-anchor="middle" class="lt glow" fill="#ff7a20" filter="url(#fGlow)">FIREFRONT</text>
+      <text x="500" y="174" text-anchor="middle" class="lt" fill="#140603">FIREFRONT</text>
+      <text x="500" y="168" text-anchor="middle" class="lt" fill="url(#lgMetal)" stroke="#2a0c04" stroke-width="2">FIREFRONT</text>
+      <rect x="0" y="0" width="1000" height="240" fill="url(#lgSheen)" clip-path="url(#cpText)" style="mix-blend-mode:overlay"/>
+      <g class="rule"><path d="M150 200 H440 L460 192 L480 200 H520 L540 192 L560 200 H850" stroke="#c9842a" stroke-width="3" fill="none"/><circle cx="500" cy="200" r="7" fill="#ffb040"/></g>
+    </svg>
+    <h2>War for Kharon's Reach</h2>
+  </div>
+  <div class="menu">
+    <button id="btn-campaign">Campaign <small>The Ashguard Chronicle</small></button>
+    <button id="btn-skirmish">Skirmish <small>Player vs AI · AI vs AI</small></button>
+    <button id="btn-codex">Codex <small>Factions, units, lore</small></button>
+    <button id="btn-settings">Settings</button>
+    <button id="btn-help">How to play</button>
+  </div>
+  <div class="foot">Eight factions · three-lane tug of war · squads that think for themselves · possess any soldier and fight in first person</div>
+</div>
+
+<div id="scr-skirmish" class="screen panel">
+  <h1>Skirmish</h1>
+  <div class="cols">
+    <div class="col">
+      <h3 id="sk-youlabel">Your faction</h3><div id="sk-you" class="fgrid"></div>
+      <h3>Enemy faction</h3><div id="sk-enemy" class="fgrid"></div>
+      <h3>Mode</h3><div id="sk-mode" class="seg"><button data-v="pvai">Player vs AI</button><button data-v="aivai">AI vs AI (spectate)</button></div>
+      <h3>AI difficulty</h3><div id="sk-diff" class="seg"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button><button data-v="brutal">Brutal</button></div>
+      <h3>Battle length</h3><div id="sk-tix" class="seg"><button data-v="600">Short</button><button data-v="1000">Standard</button><button data-v="1600">Long</button></div>
+    </div>
+    <div class="col"><h3>Battlefield</h3><div id="sk-maps" class="mgrid"></div><div id="sk-mapinfo"></div></div>
+  </div>
+  <div class="bar"><button class="back">← Back</button><span id="sk-sum"></span><button id="sk-random">Random</button><button id="sk-start" class="big">Start battle</button></div>
+</div>
+
+<div id="scr-campaign" class="screen panel">
+  <h1>The Ashguard Chronicle</h1>
+  <div class="cols"><div id="cp-list" class="col narrow"></div><div id="cp-brief" class="col brief"></div></div>
+  <div class="bar"><button class="back">← Back</button><span id="cp-sum"></span></div>
+</div>
+
+<div id="scr-codex" class="screen panel">
+  <h1>Codex</h1>
+  <div id="cx-tabs" class="tabs"></div>
+  <div id="cx-body" class="cols">
+    <div class="col narrow" id="cx-list"></div>
+    <div class="col" id="cx-view"><canvas id="cx-canvas"></canvas><div id="cx-clips" class="seg"></div></div>
+    <div class="col" id="cx-info"></div>
+  </div>
+  <div class="bar"><button class="back">← Back</button></div>
+</div>
+
+<div id="scr-settings" class="screen panel small">
+  <h1>Settings</h1><div id="st-body"></div>
+  <div class="bar"><button class="back">← Back</button></div>
+</div>
+
+<div id="scr-help" class="screen panel small">
+  <h1>How to play</h1>
+  <div class="help">
+    <p><b>The tug of war.</b> Two armies fight along three lanes. Each lane has capture points. Points you hold pay requisition, push your spawn line forward and drain the enemy's <b>Resolve</b>. Break their resolve or destroy their HQ to win. The longer a battle runs, the more both sides escalate.</p>
+    <p><b>You command, the squads fight.</b> Every squad is AI-controlled. They path on their own, use cover on the side facing the enemy, bound forward, flank stalled fronts, fall back to heal and break when morale collapses. Fire from the side or rear ignores cover, and open roads are dangerous.</p>
+    <p><b>Deploying.</b> Pick a <b>lane</b> and a <b>stance</b> (Assault, Hold, Flank, Harass), then click a unit card or press <kbd>1</kbd>–<kbd>9</kbd>. Research tiers and upgrades on the right. Faction powers are <kbd>Q</kbd> and <kbd>E</kbd>, then left-click the target.</p>
+    <p><b>Orders.</b> Left-click a squad to select it. Right-click the ground to move it, or change its lane and stance in the selection panel. <kbd>R</kbd> orders a retreat.</p>
+    <p><b>Possession.</b> Double-click one of your soldiers, or select one and press <kbd>F</kbd>, to fight as them. <kbd>WASD</kbd> moves, the mouse aims, click fires, <kbd>Shift</kbd> sprints, <kbd>1</kbd>–<kbd>3</kbd> use abilities. <kbd>F</kbd> or <kbd>Esc</kbd> leaves the body.</p>
+    <p><b>Camera.</b> <kbd>WASD</kbd> or arrows pan, mouse wheel zooms, hold the middle or right mouse button and drag to rotate, <kbd>Z</kbd>/<kbd>X</kbd> rotate, <kbd>H</kbd> jumps to your HQ. <kbd>Space</kbd> pauses and <kbd>Tab</kbd> changes game speed.</p>
+  </div>
+  <div class="bar"><button class="back">← Back</button></div>
+</div>
+
+<div id="loading"><div class="lbox"><h1>FIREFRONT</h1><div id="ld-emb"></div><h3 id="ld-title"></h3><div class="lbar"><i id="ld-bar"></i></div><p id="ld-tip"></p></div></div>
+
+<div id="hud">
+  <div id="top">
+    <div class="tke" id="tke0"></div><div class="tk" id="tk0"><b></b><i></i></div>
+    <div id="lanes"></div>
+    <div class="tk r" id="tk1"><b></b><i></i></div><div class="tke" id="tke1"></div>
+    <div id="clock"></div>
+  </div>
+  <div class="por" id="pl"><canvas id="por0" width="220" height="260"></canvas><div class="pname"></div><div class="bub"></div></div>
+  <div class="por r" id="pr"><canvas id="por1" width="220" height="260"></canvas><div class="pname"></div><div class="bub"></div></div>
+  <div id="objectives"></div>
+  <div id="dialogue"><canvas id="dlgpor" width="180" height="200"></canvas><div class="dtx"><b id="dlg-name"></b><p id="dlg-text"></p></div></div>
+  <div id="toasts"></div>
+  <div id="bottom">
+    <div id="mmwrap"><canvas id="minimap" width="300" height="128"></canvas><div id="speed"></div></div>
+    <div id="deploy">
+      <div id="orders"><span class="lbl">Lane</span><div id="lane-sel" class="seg mini"></div><span class="lbl">Stance</span><div id="stance-sel" class="seg mini"></div></div>
+      <div id="cards"></div>
+    </div>
+    <div id="side">
+      <div id="res"></div>
+      <div id="research"></div>
+      <div id="powers"></div>
+      <div id="sel"></div>
+    </div>
+  </div>
+  <div id="tip"></div>
+  <div id="fpshud"><div id="xhair"></div><div id="fp-info"></div><div id="fp-abil"></div><div id="fp-hint">Click to aim · WASD move · Shift sprint · F or Esc leave body</div><div id="fp-hurt"></div></div>
+</div>
+
+<div id="pause"><div class="pbox"><h1>Paused</h1><button id="pz-resume">Resume</button><button id="pz-settings">Settings</button><button id="pz-quit">Quit to menu</button></div></div>
+<div id="end"></div>
+<canvas id="thumb" width="160" height="160"></canvas>
+
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/factions.js"></script>
+<script src="js/world.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/units.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/script.js"></script>
+<script src="js/game.js"></script>
+<script src="js/campaign.js"></script>
+<script src="assets/models/manifest.js"></script>
+<script src="js/r3d.js"></script>
+<script src="js/emblems.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

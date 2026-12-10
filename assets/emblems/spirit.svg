@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" class="emblem"><defs>
+<linearGradient id="m_spirit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e0"/><stop offset=".35" stop-color="#c8f4ff"/><stop offset="1" stop-color="#2a5a8a"/></linearGradient>
+<linearGradient id="b_spirit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2622"/><stop offset="1" stop-color="#0c0b0a"/></linearGradient>
+<filter id="g_spirit" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<path d="M100 6 L186 34 V112 C186 162 146 196 100 214 C54 196 14 162 14 112 V34 Z" fill="url(#b_spirit)" stroke="url(#m_spirit)" stroke-width="7"/>
+<path d="M100 20 L172 44 V112 C172 154 139 183 100 199 C61 183 28 154 28 112 V44 Z" fill="none" stroke="#2a5a8a" stroke-width="2" opacity=".7"/>
+<g fill="url(#m_spirit)" stroke="#140c06" stroke-width="2" stroke-linejoin="round" filter="url(#g_spirit)"><path d="M100 36 C134 36 150 66 150 100 C150 136 160 158 170 178 C150 170 140 176 128 168 C118 178 108 172 100 180 C92 172 82 178 72 168 C60 176 50 170 30 178 C40 158 50 136 50 100 C50 66 66 36 100 36 Z"/>
+<path d="M100 60 C120 60 130 80 130 102 C130 124 116 140 100 140 C84 140 70 124 70 102 C70 80 80 60 100 60 Z" fill="#06101a"/>
+<circle cx="88" cy="100" r="6" stroke="none"/><circle cx="112" cy="100" r="6" stroke="none"/><path d="M92 196 H108 V206 H92 Z"/><path d="M100 152 C108 160 110 172 100 186 C90 172 92 160 100 152 Z"/></g></svg>

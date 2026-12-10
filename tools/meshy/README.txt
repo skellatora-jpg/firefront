@@ -1,0 +1,1 @@
+Meshy import pipeline (Blender 4, headless): decimate -> reference views -> rig (joint positions set per model from the views) -> animate -> contact sheet -> export -> tools/glb_shrink.py -> update assets/models/manifest_units.json -> node tools/mkmanifest.js
