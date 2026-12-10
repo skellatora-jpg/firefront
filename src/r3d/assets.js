@@ -38,6 +38,6 @@ export class Assets {
     for (const k in this.man.structs) { const f = k.split('_')[1]; if (!f || facs.has(f)) files.add(this.man.structs[k].file); }
     for (const f of ['debris.glb', 'supply.glb', 'flag.glb']) if (this.man.misc && this.man.misc[f]) files.add(f);
     for (const f of decorFiles(g.map, this.man)) files.add(f);
-    const list = [...files]; let n = 0; return Promise.all(list.map(f => this.load(f).then(() => { n++; if (onProgress) onProgress(n / list.length); }))).then(() => true);
+    const list = [...files]; let n = 0, i = 0; const next = () => i < list.length ? this.load(list[i++]).then(() => { n++; if (onProgress) onProgress(n / list.length); return next(); }) : Promise.resolve(); return Promise.all([0, 1, 2, 3].map(next)).then(() => true);
   }
 }
