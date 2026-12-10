@@ -145,7 +145,7 @@ LH2 = style in ('rifle2h',) and 'Weapon' in WI and PAR['Weapon'] == 'Hand.R' and
 print('style', style, 'scale', round(SCALE, 3), 'lefthand-on-weapon', LH2)
 # reference placement (rifle aim frame) computed lazily
 REF = {}
-HS = 1.0; OVB = set(); REPL = {}
+HS = 1.0; OVB = set(); REPL = {}; YAW0 = [0.0]
 def hips_for(sf, srest_h, base, inplace_line, i):
     p = sf['Hips'].to_translation()
     if inplace_line: lx, ly = inplace_line(i); dx, dy = p.x - lx, p.y - ly
@@ -181,7 +181,34 @@ if style == 'shoulder':
     KSH = REST['Chest'].inverted() @ Wnew
     BS = max(0.5, (tail('Shoulder.R').z - head('Hips').z) / 0.52)   # body scale vs a 1.8 m human
     # left hand supports the tube well forward of the shoulder, under it and toward the body midline
-    sup = Pc + Vector((cfg.get('supx', 0.07) * BS, -cfg.get('support', 0.42) * BS, -cfg.get('supz', 0.1) * BS)); SUPL = Wnew.inverted() @ sup
+    # tube rests ON the shoulder (axis one radius above it); both hands sit under the tube, right on the grip just ahead of
+    # the shoulder, left supporting it well forward, so nothing reaches into the face or into thin air
+    TR = cfg.get('tubeR', 0.07) * BS
+    # measure the real tube from the weapon's vertices (rest pose, weighted to the Weapon bone), placed on the shoulder
+    _gi = body.vertex_groups.get('Weapon'); _WV = []
+    if _gi is not None:
+        _mw = body.matrix_world; _T = Wnew @ W['Wr'].inverted()
+        for v in body.data.vertices:
+            for g_ in v.groups:
+                if g_.group == _gi.index and g_.weight > 0.5: _WV.append(_T @ (_mw @ v.co)); break
+    def tube_under(dfwd, half=0.05):   # lowest weapon point within a slice dfwd metres ahead of Pc, near the axis
+        rs = sorted(math.hypot(q.x - Pc.x, q.z - Pc.z) for q in _WV if abs((Pc.y - q.y) - dfwd) < half)
+        return (Pc.z - rs[len(rs) // 2]) if rs else None   # median radius ignores pipes on top and handles below
+    if _WV:
+        _rs = sorted(math.hypot(q.x - Pc.x, q.z - Pc.z) for q in _WV if abs(q.y - Pc.y) < 0.06)
+        if _rs: TR = max(0.03, _rs[len(_rs) // 2])   # tube radius at the shoulder
+    print('tube verts', len(_WV), 'TR', round(TR, 3))
+    Pc = Pc + Vector((0, 0, TR)); Wnew = Matrix.Translation(Pc) @ Rfix.to_matrix().to_4x4() @ Matrix.Translation(-c0) @ W['Wr']; KSH = REST['Chest'].inverted() @ Wnew
+    _sf = cfg.get('support', 0.40) * BS; _u = tube_under(_sf); _u = (_u + TR) if _u is not None else (Pc.z - TR)   # shifted with Pc
+    sup = Vector((Pc.x - cfg.get('supx', 0.0) * BS, Pc.y - _sf, _u - 0.025 * BS)); SUPL = Wnew.inverted() @ sup
+    # left hand cradles the tube from below: palm up, fingers reaching across toward the tube's outer side and a little forward
+    _R0 = REST['Hand.L'].to_quaternion(); _yr = _R0 @ Vector((0, 1, 0)); _pr = Vector((0, 0, -1)); _pr = (_pr - _yr * _pr.dot(_yr)).normalized()
+    _f = Vector((-1.0, -0.45, 0.25)).normalized(); _pu = Vector((0, 0, 1)); _pu = (_pu - _f * _pu.dot(_f)).normalized()
+    _Rt = frame(_f, _pu) @ frame(_yr, _pr).inverted() @ _R0
+    _wr = sup - _f * 0.075 * BS - _pu * 0.03 * BS
+    SUPM = Wnew.inverted() @ LR(_wr, _Rt)
+    _gf = cfg.get('gripF', 0.17) * BS; _ug = tube_under(_gf); _ug = (_ug + TR) if _ug is not None else (Pc.z - TR)
+    grp = Vector((Pc.x, Pc.y - _gf, _ug - 0.06 * BS)); GRIPL = Matrix.Translation(Wnew.inverted() @ grp) @ Matrix.Translation(-W['HinW'].to_translation()) @ W['HinW']
     PCL = Wnew.inverted() @ Pc
 def place(wn, M, sf, spec, t):
     mode = spec.get('w', 'mocap'); W = WI[wn]
@@ -254,6 +281,11 @@ def build(name, spec):
                 for n in ('Shoulder.', 'UpperArm.', 'LowerArm.', 'Hand.'): cum[n + s] = 3 * a0
             for n, ang in cum.items():
                 if n in A.bones: extra[n] = Quaternion(k, -ang)
+        if spec.get('yawLock'):   # cancel most of the source's body turn (throws that spin the whole body round)
+            kx = sf['Hips'].to_quaternion() @ SRQ['Hips'].inverted() @ Vector((1, 0, 0)); yw = math.atan2(kx.y, kx.x)
+            if fi == 0: YAW0[0] = yw
+            dy = (yw - YAW0[0] + math.pi) % (2 * math.pi) - math.pi; qy = Quaternion(UP, -spec['yawLock'] * dy)
+            for n in MAP: extra[n] = qy @ extra.get(n, Quaternion())
         if spec.get('yaw'):   # source shot side-on (e.g. archery): turn the whole pose so the action faces forward
             qy = Quaternion(UP, math.radians(spec['yaw']))
             for n in MAP: extra[n] = qy @ extra.get(n, Quaternion())
@@ -318,14 +350,14 @@ def build(name, spec):
         for wn in WEAPONS:
             W = WI[wn]
             if style == 'hand' and not (spec.get('fwd') and wn in spec['fwd']): continue
-            if wIK > 0: ik(M, W['side'], Wm[wn] @ W['HinW'], wIK)
+            if wIK > 0: ik(M, W['side'], Wm[wn] @ (GRIPL if style == 'shoulder' and wn == 'Weapon' else W['HinW']), wIK)
             if style != 'shoulder': Wm[wn] = M[W['hand']] @ W['HinW'].inverted()   # gun always sits in the hand
         if style == 'hand' and LHT is not None and wIK > 0 and spec.get('lh', True):
             ik(M, 'L', Wm['Weapon'] @ LHT, wIK * spec.get('lw', 1.0))
         if style == 'rifle2h' and LH2 and wIK > 0:
             ik(M, 'L', Wm['Weapon'] @ (LHT if LHT is not None else WI['Weapon']['Wr'].inverted() @ REST['Hand.L']), wIK)
         if style == 'shoulder' and wIK > 0:
-            ik(M, 'L', Matrix.Translation((Wm['Weapon'] @ SUPL)), wIK * spec.get('lw', 1.0), keep_rot=True)
+            _t = Wm['Weapon'] @ SUPM; ik(M, 'L', _t, wIK * spec.get('lw', 1.0))
         if rel is not None:
             for wn in WEAPONS: Wm[wn] = M[WI[wn]['hand']] @ WI[wn]['HinW'].inverted()
         # to basis + keys

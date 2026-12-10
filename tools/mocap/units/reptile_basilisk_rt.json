@@ -23,8 +23,9 @@
    "src": "throw",
    "range": [
     0,
-    50
+    38
    ],
+   "yawLock": 1.0,
    "loop": false
   },
   "hit": {

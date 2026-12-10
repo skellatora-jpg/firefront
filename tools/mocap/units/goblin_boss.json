@@ -34,6 +34,13 @@
    "bone": "Chest",
    "ymin": 0.075,
    "zmin": 0.78
+  },
+  {
+   "bone": "Head",
+   "xmin": -0.068,
+   "xmax": 0.068,
+   "ymax": -0.048,
+   "zmin": 0.592
   }
  ]
 }

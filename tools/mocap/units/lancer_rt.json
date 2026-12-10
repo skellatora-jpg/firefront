@@ -62,6 +62,9 @@
  "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/lancer.blend",
  "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/out/human_lancer.glb",
  "contact": -0.24,
- "sx": 0.09,
- "sz": 0.0
+ "sx": -0.08,
+ "sz": -0.12,
+ "tubeR": 0.085,
+ "support": 0.24,
+ "supx": 0.0
 }

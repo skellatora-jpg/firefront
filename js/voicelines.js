@@ -75,7 +75,7 @@ const VoiceLines = (() => {
   function bark(g, sq, kind, x, y, force) {
     if (!live(g) || !sq || !sq.def || !on()) return false; const d = sq.def, key = d.faction + '_' + d.id, L = VOICELINES[key]; if (!L) return false;
     const lines = L[kind === 'order' ? 'attack' : kind]; if (!lines || !lines.length) return false;
-    const mine = sq.side === 0 || g.opt.aivai; if (sq.side > 1) return false;
+    const mine = sq.side === 0 || g.opt.aivai; if (sq.side > 1 || !mine) return false; // only the player's own faction speaks
     if (x === undefined) { const u = sq.leader; if (!u) return false; x = u.x; y = u.y; }
     const now = performance.now() / 1000; if (!force && now - lastT < GAP) return false;
     if (!force) { if (!mine && Math.random() > 0.35) return false; if (Math.random() > P[kind]) return false; if (!near(x, y)) return false; }

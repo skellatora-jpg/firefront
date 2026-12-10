@@ -8,13 +8,16 @@
    "posture": [
     14,
     -3
-   ]
+   ],
+   "lh": false
   },
   "walk": {
-   "src": "monster"
+   "src": "monster",
+   "lh": false
   },
   "run": {
-   "src": "charge"
+   "src": "charge",
+   "lh": false
   },
   "aim": {
    "src": "combatidle"

@@ -1,4 +1,4 @@
-import sys
+import sys, os
 sys.path.insert(0, '/tmp/claude-0/s/570087963266/scratchpad/story/bin')
 from compose import *
 OUT = '/home/user/ironveil/assets/story/'
@@ -66,21 +66,24 @@ P = {
 def proc(name, **kw):
     p = dict(P[name]); p.update(kw); return background(p)
 
+V2 = DL + 'v2/'  # regenerated, cleaned cutouts (fully painted figures); preferred over the originals in DL
+
 def L(c, src, **kw):
     lo, hi = kw.pop('lo', 4), kw.pop('hi', 40); box = kw.pop('box', None); fe = kw.pop('feather', 0)
+    if os.path.exists(V2 + src + '.png'): src = 'v2/' + src
     rgb, al = load_layer(src, lo, hi, box, fe); return place(c, rgb, al, **kw)
 
 S = {}
 def scene(f): S[f.__name__] = f; return f
 
 @scene
-def i02_dominion(): c = proc('space', glows=[dict(at=(0.62, 0.3, 0.5, 0.4), color='#ffc870', a=0.55), dict(at=(0.5, 1.25, 1.2, 0.5), color='#c87a2a', a=0.6)]); return L(c, 'i02_dominion', scale=1.25, cx=0.45, cy=0.42, dim=1.25)
+def i02_dominion(): c = proc('space', glows=[dict(at=(0.62, 0.3, 0.5, 0.4), color='#ffc870', a=0.55), dict(at=(0.5, 1.25, 1.2, 0.5), color='#c87a2a', a=0.6)]); return L(c, 'i02_dominion', scale=0.95, cx=0.5, cy=0.42, dim=1.1)
 @scene
 def i03_horde(): c = from_image(VEIL, crop=(0.25, 0, 1, 0.75), dim=0.75); return L(c, 'i03_horde', scale=1.1, cx=0.48, cy=0.5)
 @scene
-def i04_kharon(): c = proc('night', glows=[dict(at=(0.5, 0.75, 0.6, 0.1), color='#ff3040', a=0.35)]); c = L(c, 'e3_dawn', scale=1.15, cx=0.5, cy=0.56, grade='#6a9ac8', gk=0.6, dim=0.7); return L(c, 'i04_kharon', scale=1.0, cx=0.5, cy=0.5, grade='#70d8ff', gk=0.4, dim=0.9)
+def i04_kharon(): c = proc('night', glows=[dict(at=(0.5, 0.75, 0.6, 0.1), color='#ff3040', a=0.35)]); return L(c, 'i04_kharon', scale=1.05, cx=0.5, cy=0.52, grade='#70d8ff', gk=0.3, dim=0.95)
 @scene
-def i05_landing(): c = proc('fire'); return L(c, 'i05_landing', scale=1.1, cx=0.5, cy=0.52)
+def i05_landing(): c = proc('fire'); return L(c, 'i05_landing', scale=1.0, cx=0.5, cy=0.52)
 @scene
 def i06_varn(): c = from_image(VEIL, crop=(0.3, 0, 0.9, 0.6), blur=3, dim=0.8); return L(c, 'i06_varn', scale=1.15, cx=0.5, cy=0.52)
 @scene
@@ -94,37 +97,37 @@ def c_ferrik(): c = proc('workshop'); return L(c, 'c_ferrik', scale=1.2, cx=0.52
 @scene
 def c_hale(): c = proc('rain'); return L(c, 'c_hale', scale=1.15, cx=0.45, cy=0.5)
 @scene
-def m1_gutrot(): c = proc('fire'); return L(c, 'm1_gutrot', scale=1.1, cx=0.55, cy=0.52, box=(468, 0, 935, 768), feather=12, lo=90, hi=190)
+def m1_gutrot(): c = proc('fire'); return L(c, 'm1_gutrot', scale=1.0, cx=0.55, cy=0.5)
 @scene
-def m1_charge(): c = proc('fire', glows=[dict(at=(0.5, 0.7, 0.6, 0.12), color='#ff6a20', a=0.35)]); return L(c, 'm1_charge', scale=1.1, cx=0.45, cy=0.52)
+def m1_charge(): c = proc('fire', glows=[dict(at=(0.5, 0.7, 0.6, 0.12), color='#ff6a20', a=0.35)]); return L(c, 'm1_charge', scale=1.05, cx=0.5, cy=0.5)
 @scene
-def m2_vesh(): c = proc('fire', layers=[dict(seed=8, ridge=(0.97, 0.03, 5), color='#0c0404')], glows=[dict(at=(0.45, 0.55, 0.5, 0.25), color='#ff6a20', a=0.55)]); c = L(c, 'm2_vesh2', scale=1.15, cx=0.5, cy=0.5, dim=1.5, lo=10, hi=60); return L(c, 'm2_vesh', scale=1.0, cx=0.62, cy=0.62, lo=60, hi=180, dim=1.2)
+def m2_vesh(): c = proc('fire', glows=[dict(at=(0.45, 0.55, 0.5, 0.25), color='#ff6a20', a=0.55)]); return L(c, 'm2_vesh', scale=1.05, cx=0.45, cy=0.55)
 @scene
 def m2_tzalok(): c = proc('sun'); return L(c, 'm2_tzalok', scale=1.1, cx=0.5, cy=0.5)
 @scene
 def m3_quay(): c = proc('rain'); return L(c, 'm3_quay', scale=1.1, cx=0.5, cy=0.5)
 @scene
-def m4_ylvaine(): c = from_image(SHRINE_SRC, crop=(0.2, 0.15, 0.8, 0.8), blur=4, dim=0.7); return L(c, 'm4_ylvaine', scale=1.15, cx=0.55, cy=0.52)
+def m4_ylvaine(): c = from_image(SHRINE_SRC, crop=(0.2, 0.15, 0.8, 0.8), blur=4, dim=0.7); return L(c, 'm4_ylvaine', scale=1.05, cx=0.55, cy=0.55)
 @scene
 def m5_foundry(): c = proc('green'); return L(c, 'm5_foundry', scale=1.12, cx=0.5, cy=0.5)
 @scene
-def m6_canyon(): c = proc('canyon'); return L(c, 'm6_canyon', scale=1.1, cx=0.5, cy=0.5)
+def m6_canyon(): c = proc('canyon'); return L(c, 'm6_canyon', scale=1.0, cx=0.5, cy=0.51)
 @scene
 def m6_hale(): c = from_image(DL + 'm6_canyon.png', crop=(0.15, 0.1, 0.85, 0.8), blur=4, dim=0.65); return L(c, 'm6_hale', scale=1.1, cx=0.5, cy=0.48)
 @scene
-def m7_relay(): c = proc('ice'); return L(c, 'm7_relay', scale=1.25, cx=0.5, cy=0.5)
+def m7_relay(): c = proc('ice'); return L(c, 'm7_relay', scale=1.0, cx=0.48, cy=0.5)
 @scene
 def m7_xhul(): c = proc('violet'); return L(c, 'm7_xhul', scale=1.5, cx=0.38, cy=0.55)
 @scene
-def m8_regent(): c = proc('night'); return L(c, 'm8_regent', scale=1.15, cx=0.55, cy=0.52)
+def m8_regent(): c = proc('night'); return L(c, 'm8_regent', scale=1.05, cx=0.62, cy=0.5, flip=True)
 @scene
 def m9_citadel(): c = proc('fire'); return L(c, 'm9_citadel', scale=1.08, cx=0.5, cy=0.5)
 @scene
-def m9_sythra(): c = proc('fire'); return L(c, 'm9_sythra', scale=1.25, cx=0.55, cy=0.55)
+def m9_sythra(): c = proc('fire'); return L(c, 'm9_sythra', scale=1.05, cx=0.52, cy=0.5)
 @scene
 def m10_night(): c = proc('fire', sky=[(0, '#06020a'), (0.5, '#2a0806'), (0.7, '#8a2a10'), (1, '#060202')]); return L(c, 'm10_night', scale=1.08, cx=0.5, cy=0.5)
 @scene
-def m11_vesh(): c = proc('rain', glows=[dict(at=(0.3, 0.4, 0.2, 0.3), color='#9a40ff', a=0.25)], particles=dict(color='#888888', n=300, size=(0.6, 1.8), a=0.4, seed=14)); return L(c, 'm11_vesh', scale=1.1, cx=0.5, cy=0.5)
+def m11_vesh(): c = proc('rain', glows=[dict(at=(0.3, 0.4, 0.2, 0.3), color='#9a40ff', a=0.25)], particles=dict(color='#888888', n=300, size=(0.6, 1.8), a=0.4, seed=14)); return L(c, 'm11_vesh', scale=1.0, cx=0.5, cy=0.5)
 @scene
 def m12_march(): c = proc('rift'); return L(c, 'm12_march', scale=1.1, cx=0.5, cy=0.5)
 @scene

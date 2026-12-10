@@ -262,7 +262,7 @@ const UI = {
     const g = this.game; if (!g) return; const P = this.portraits && this.portraits[side]; if (!P) return; const lines = P.F.lines[key]; if (!lines) return; const now = performance.now(); if (P.lastKey === key && now - P.lastT < 9000 && key !== 'victory' && key !== 'defeat') return; P.lastKey = key; P.lastT = now;
     const text = U.pick(lines); P.bub.textContent = text; P.bub.classList.add('on'); P.box.classList.add('talking'); P.bubT = 3 + text.length * 0.055; P.mv.talk(P.bubT, EMO[key] || 0);
     const anim = (EMO[key] || 0) > 0 ? 'attack' : (EMO[key] || 0) < 0 ? 'hit' : null; if (anim && P.mv.clips().includes(anim)) { P.mv.play(anim); }
-    const speak = this.settings.voice && (side === 0 || g.opt.aivai || key === 'taunt' || key === 'victory' || key === 'defeat'); if (speak) try { Voice.say(text, P.F.leader.voice, null, null, key === 'victory' || key === 'defeat' ? 5 : key === 'hqHit' ? 3 : 1); } catch (e) { }
+    const speak = this.settings.voice && (side === 0 || g.opt.aivai); if (speak) try { Voice.say(text, P.F.leader.voice, null, null, key === 'victory' || key === 'defeat' ? 5 : key === 'hqHit' ? 3 : 1); } catch (e) { }
   },
   dialogue(d) { this.onSimEvent(Object.assign({ type: 'dialogue' }, d)); },
   onSimEvent(e) {

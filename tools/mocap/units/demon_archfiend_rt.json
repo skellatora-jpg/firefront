@@ -8,13 +8,16 @@
    "posture": [
     14,
     -3
-   ]
+   ],
+   "lh": false
   },
   "walk": {
-   "src": "orcwalk"
+   "src": "orcwalk",
+   "lh": false
   },
   "run": {
-   "src": "charge"
+   "src": "charge",
+   "lh": false
   },
   "aim": {
    "src": "combatidle"

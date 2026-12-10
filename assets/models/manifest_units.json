@@ -1333,7 +1333,7 @@
   },
   "clips": {
    "aim": 1.67,
-   "attack": 2.08,
+   "attack": 1.58,
    "death": 3.5,
    "death2": 2.67,
    "hit": 3.0,
@@ -1548,7 +1548,7 @@
   },
   "clips": {
    "aim": 1.67,
-   "attack": 2.08,
+   "attack": 1.58,
    "death": 3.5,
    "death2": 2.67,
    "hit": 3.0,
@@ -1881,7 +1881,7 @@
   },
   "clips": {
    "aim": 1.67,
-   "attack": 2.08,
+   "attack": 1.58,
    "death": 3.5,
    "death2": 2.67,
    "hit": 3.0,

@@ -272,6 +272,22 @@ for rg in cfg.get('rigid', []):
     if rg['bone'] not in body.vertex_groups: body.vertex_groups.new(name=rg['bone'])
     for g in body.vertex_groups: g.remove(sel)
     body.vertex_groups[rg['bone']].add(sel, 1.0, 'REPLACE'); print('rigid', rg['bone'], len(sel))
+# upper-body verts the auto-rigger bound to leg bones (chest plates, jaw guards) get dragged by the thighs: rebind to the spine
+if 'Hips' in A.bones and 'Neck' in A.bones:
+    _hz = A.bones['Hips'].head_local.z; _nz = A.bones['Neck'].head_local.z; _lim = _hz + 0.4 * (_nz - _hz)
+    _legs = [g for g in body.vertex_groups if g.name.split('.')[0] in ('UpperLeg', 'LowerLeg', 'Foot', 'Toe')]
+    _sp = [(A.bones[b].head_local.z, b) for b in ('Spine', 'Spine1', 'Chest', 'Neck') if b in A.bones]
+    _fix = {}
+    for v in body.data.vertices:
+        z = (BW @ v.co).z
+        if z < _lim: continue
+        lw = sum(g.weight for g in v.groups if body.vertex_groups[g.group] in _legs)
+        if lw > 0.01: _fix[v.index] = (lw, max((b for bz, b in _sp if bz <= z), key=lambda b: A.bones[b].head_local.z, default=_sp[0][1]))
+    for g in _legs: g.remove(list(_fix))
+    for i, (lw, b) in _fix.items():
+        if b not in body.vertex_groups: body.vertex_groups.new(name=b)
+        body.vertex_groups[b].add([i], lw, 'ADD')
+    print('legfix', len(_fix))
 # casters/throwers without a gun: projectiles leave from the right hand
 if cfg.get('muzzleHand') and not any(w['bone'] == 'Weapon' for w in cfg.get('weapons', [])):
     sd = cfg['muzzleHand']; he = A.bones['HandEnd.' + sd].head_local if 'HandEnd.' + sd in A.bones else A.bones['Hand.' + sd].tail_local

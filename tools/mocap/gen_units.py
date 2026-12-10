@@ -60,7 +60,7 @@ def clips(style, atk=None, fly=False):
     A = {'melee': {'src': 'melee', 'range': [5, 55], 'loop': False}, 'combo': {'src': 'combo', 'loop': False},
          'hammer': {'src': 'hammer', 'loop': False}, 'reap': {'src': 'reap', 'range': [60, 130], 'loop': False},
          'cast': {'src': 'cast', 'range': [30, 63], 'loop': False}, 'bow': {'src': 'bow', 'range': [100, 120], 'yaw': -90, 'loop': False},
-         'throw': {'src': 'throw', 'range': [0, 50], 'loop': False}}[atk]
+         'throw': {'src': 'throw', 'range': [0, 38], 'yawLock': 1.0, 'loop': False}}[atk]
     heavy = atk in ('hammer', 'reap')
     c = {'idle': {'src': 'idle', 'posture': IDLEP}, 'walk': {'src': 'orcwalk' if heavy else 'walking'}, 'run': {'src': 'charge' if atk in ('hammer', 'melee', 'combo') else 'running'},
          'aim': {'src': 'combatidle'} if atk != 'bow' else {'src': 'bow', 'range': [2, 18], 'pingpong': 2.0, 'yaw': -90}, 'attack': A}
@@ -92,16 +92,16 @@ unit('reptile_scaleguard', 2.12, [wp('spear', 2.2, hold='staff'), wp('roundshiel
 unit('reptile_raptor', 1.93, [wp('macuahuitl', 0.9, hold='sword'), wp('macuahuitl', 0.9, bone='Weapon2', hand='L', hold='sword')], atk='combo', istyle='dual', gait=dict(walk='crouch', run='runfast4'))
 unit('reptile_basilisk', 1.84, [], atk='throw', muzzleHand='R', istyle='throw', gait=dict(walk='crouch', run='run2'))
 unit('reptile_sunpriest', 2.23, [wp('sunstaff', 2.0, hold='staff')], atk='cast', skirt=0.8, istyle='staff')
-unit('reptile_thunderhorn', 4.4, [wp('rokkit', 2.9)], 'shoulder', contact=-0.1, sx=0.09, sz=0.02, istyle='shoulder')
+unit('reptile_thunderhorn', 4.4, [wp('rokkit', 2.9)], 'shoulder', contact=-0.1, sx=-0.05, sz=-0.12, tubeR=0.08, support=0.24, supx=0.0, istyle='shoulder')
 unit('reptile_drake', 1.87, [wp('spear', 2.2, hold='staff')], atk='melee', fly=True, hover=2.6, wings=dict(back=0.165, minx=0.09, below=0.6), flap=[30, 1.8, 15], istyle='spear', flyPose={'idle': 2, 'aim': 4, 'walk': 10, 'run': 16, 'attack': 4, 'trail': 14})
 # ---------------- goblins ----------------
 unit('goblin_grot', 1.25, [wp('scrappistol', 0.36)], 'pistol', istyle='pistol', gait=dict(walk='sneaky', run='runfast7'))
 unit('goblin_boomstick', 1.61, [wp('shotgun', 0.95)], 'rifle2h', gunBack=0.12, istyle='rifle', gait=dict(walk='crouch', run='runfast7'))
-unit('goblin_rokkit', 1.52, [wp('rokkit', 1.2)], 'shoulder', contact=-0.1, sx=0.09, sz=0.02, istyle='shoulder', gait=dict(walk='sneaky'))
+unit('goblin_rokkit', 1.52, [wp('rokkit', 1.2)], 'shoulder', contact=-0.1, sx=-0.05, sz=-0.12, tubeR=0.08, support=0.24, supx=0.0, istyle='shoulder', gait=dict(walk='sneaky'))
 unit('goblin_sneaky', 1.33, [wp('dagger', 0.5, hold='sword'), wp('dagger', 0.5, bone='Weapon2', hand='L', hold='sword')], atk='combo', skirt=0.7, istyle='dual', gait=dict(walk='sneaky', run='runfast7'))
 unit('goblin_stikk', 1.25, [], atk='throw', muzzleHand='R', istyle='throw', rig='rig_goblin_grot', gait=dict(walk='sneaky', run='jumprun'))
 unit('goblin_stompa', 4.25, [wp('shotgun', 3.4)], 'rifle2h', gunBack=0.15, istyle='armgun', kind='walker')
-unit('goblin_boss', 2.5, [wp('choppa', 1.4, hold='sword')], atk='hammer', posture=[6, -2], istyle='melee', rigid=[dict(bone='Chest', ymin=0.1, zmin=0.3), dict(bone='Chest', ymin=0.075, zmin=0.78)])
+unit('goblin_boss', 2.5, [wp('choppa', 1.4, hold='sword')], atk='hammer', posture=[6, -2], istyle='melee', rigid=[dict(bone='Chest', ymin=0.1, zmin=0.3), dict(bone='Chest', ymin=0.075, zmin=0.78), dict(bone='Head', xmin=-0.068, xmax=0.068, ymax=-0.048, zmin=0.592)])
 # ---------------- aliens ----------------
 unit('alien_infil', 1.58, [wp('plasmapistol', 0.42)], 'pistol', istyle='pistol', gait=dict(walk='quickwalk', run='runfast4'))
 unit('alien_exo', 2.3, [wp('plasmacannon', 1.15)], 'rifle2h', gunBack=0.15, istyle='hip')
@@ -117,7 +117,7 @@ unit('spirit_lantern', 1.95, [wp('lanternpole', 2.0, hold='staff')], atk='cast',
 unit('human_grenadier', 1.84, [], atk='throw', muzzleHand='R', istyle='throw', rig='guard_rig')
 
 BUILD_KEYS = ('tail', 'wings', 'muzzleHand', 'rigid')
-RT_KEYS = ('flyPose', 'armflap', 'gunBack', 'skirt', 'posture', 'hover', 'flap', 'legBend', 'contact', 'sx', 'sz', 'tailAmp')
+RT_KEYS = ('tubeR', 'support', 'supx', 'gripF', 'flyPose', 'armflap', 'gunBack', 'skirt', 'posture', 'hover', 'flap', 'legBend', 'contact', 'sx', 'sz', 'tailAmp')
 def write(key):
     u = U[key]; kw = u['kw']
     b = dict(rig=f"{R}/dl/{kw.get('rig', 'rig_' + key)}.glb", out=f'{R}/b/{key}.blend', height=u['h'], weapons=u['weapons'])
@@ -129,6 +129,8 @@ def write(key):
         c = rt['clips'][k]; orig = c['src']; c['src'] = src
         if u['style'] in ('rifle2h', 'shoulder'):   # keep the weapon-holding arms from the original clip
             c['overlay'] = {'src': orig, 'bones': ['Shoulder.L', 'UpperArm.L', 'LowerArm.L', 'Hand.L', 'Shoulder.R', 'UpperArm.R', 'LowerArm.R', 'Hand.R']}
+    if any(w.get('lh') and w.get('hold') == 'sword' for w in u['weapons']):   # two-handed blades: one-hand carry out of combat (no arm wrapped behind the back)
+        for k in ('idle', 'walk', 'run'): rt['clips'][k]['lh'] = False
     if kw.get('kind') == 'walker': rt['clips']['run'] = dict(rt['clips']['walk'])   # heavy walkers never sprint
     for k in RT_KEYS:
         if k in kw: rt[k] = kw[k]
