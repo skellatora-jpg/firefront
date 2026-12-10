@@ -1360,7 +1360,6 @@
  },
  "human_commissar": {
   "bones": {
-   "Cape": "Cape",
    "Chest": "Chest",
    "FootL": "Foot.L",
    "FootR": "Foot.R",
@@ -1394,9 +1393,9 @@
    "walk": 1.0
   },
   "eye": [
-   -0.011,
-   1.931,
-   0.112
+   -0.025,
+   1.824,
+   0.363
   ],
   "file": "human_commissar.glb",
   "fireAt": 0.3,
@@ -1404,15 +1403,20 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   -0.614,
-   2.065,
-   0.245
+   -0.449,
+   0.824,
+   0.123
+  ],
+  "muzzle2": [
+   -0.27,
+   1.035,
+   0.955
   ],
   "nodes": [],
   "radius": 0.35,
+  "source": "meshy-tpose",
   "style": "pistol",
-  "tris": 13942,
-  "source": "meshy"
+  "tris": 19071
  },
  "human_grenadier": {
   "bones": {
@@ -1500,9 +1504,9 @@
    "walk": 1.0
   },
   "eye": [
-   -0.048,
-   1.693,
-   0.01
+   -0.017,
+   1.617,
+   0.23
   ],
   "file": "human_guard.glb",
   "fireAt": 0.3,
@@ -1510,15 +1514,15 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   0.676,
-   0.645,
-   0.343
+   0.134,
+   0.632,
+   0.689
   ],
   "nodes": [],
   "radius": 0.3,
+  "source": "meshy-tpose",
   "style": "rifle",
-  "tris": 14000,
-  "source": "meshy"
+  "tris": 19886
  },
  "human_lancer": {
   "bones": {
@@ -1554,9 +1558,9 @@
    "walk": 1.0
   },
   "eye": [
-   0.02,
-   1.647,
-   0.0
+   -0.009,
+   1.633,
+   0.331
   ],
   "file": "human_lancer.glb",
   "fireAt": 0.3,
@@ -1564,15 +1568,15 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   1.01,
-   1.807,
-   -0.19
+   -0.297,
+   1.402,
+   0.911
   ],
   "nodes": [],
   "radius": 0.3,
+  "source": "meshy-tpose",
   "style": "shoulder",
-  "tris": 13942,
-  "source": "meshy"
+  "tris": 19936
  },
  "human_pyre": {
   "bones": {
@@ -1608,9 +1612,9 @@
    "walk": 1.0
   },
   "eye": [
-   -0.029,
-   1.638,
-   0.077
+   -0.011,
+   1.525,
+   0.348
   ],
   "file": "human_pyre.glb",
   "fireAt": 0.3,
@@ -1618,15 +1622,15 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   0.91,
-   0.785,
-   0.445
+   0.136,
+   0.499,
+   0.711
   ],
   "nodes": [],
   "radius": 0.3,
+  "source": "meshy-tpose",
   "style": "hip",
-  "tris": 13943,
-  "source": "meshy"
+  "tris": 19698
  },
  "human_storm": {
   "bones": {
@@ -1663,9 +1667,9 @@
    "walk": 1.0
   },
   "eye": [
-   0,
-   1.665,
-   0.116
+   -0.163,
+   1.475,
+   0.345
   ],
   "file": "human_storm.glb",
   "fireAt": 0.3,
@@ -1673,15 +1677,20 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   -0.677,
-   1.607,
-   0.658
+   -0.611,
+   0.976,
+   0.418
+  ],
+  "muzzle2": [
+   -0.277,
+   1.044,
+   1.196
   ],
   "nodes": [],
   "radius": 0.32,
+  "source": "meshy-tpose",
   "style": "rifle",
-  "tris": 13942,
-  "source": "meshy"
+  "tris": 24065
  },
  "human_vulture": {
   "bones": {
