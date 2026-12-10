@@ -515,5 +515,5 @@ function abilitiesFor(d) {
 }
 for (const k of FACTION_KEYS) for (const u of FACTIONS[k].units) { u.pop = u.pop || (u.hero ? 3 : Math.max(1, Math.round(u.cost / 70))); u.abilities = u.abilities || abilitiesFor(u); }
 // ---------- balance pass (tools/simtest.js matrix): per-faction scale on unit hp and damage ----------
-const BALANCE = { human: 1.05, elf: 1.06, slime: 1, demon: 0.95, reptile: 1.3, goblin: 1, spirit: 0.76, alien: 1.08 };
+const BALANCE = { human: 1.05, elf: 1.1, slime: 0.95, demon: 0.95, reptile: 1.3, goblin: 1.05, spirit: 0.76, alien: 1.08 };
 for (const k of FACTION_KEYS) { const m = BALANCE[k] || 1; if (m !== 1) for (const u of FACTIONS[k].units) { u.hp = Math.round(u.hp * m); if (u.dmg) u.dmg = +(u.dmg * m).toFixed(2); if (u.mdmg) u.mdmg = +(u.mdmg * m).toFixed(2); } }

@@ -1379,7 +1379,9 @@
    "UpperArmL": "UpperArm.L",
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
-   "UpperLegR": "UpperLeg.R"
+   "UpperLegR": "UpperLeg.R",
+   "Weapon": "Weapon",
+   "Weapon2": "Weapon2"
   },
   "clips": {
    "aim": 1.6,
@@ -1392,24 +1394,25 @@
    "walk": 1.0
   },
   "eye": [
-   -0.015,
-   1.834,
-   0.197
+   -0.011,
+   1.931,
+   0.112
   ],
   "file": "human_commissar.glb",
-  "fireAt": 0.22,
+  "fireAt": 0.3,
   "height": 2.12,
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   -0.301,
-   1.656,
-   0.905
+   -0.614,
+   2.065,
+   0.245
   ],
   "nodes": [],
   "radius": 0.35,
   "style": "pistol",
-  "tris": 3984
+  "tris": 13942,
+  "source": "meshy"
  },
  "human_grenadier": {
   "bones": {
@@ -1591,7 +1594,8 @@
    "UpperArmL": "UpperArm.L",
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
-   "UpperLegR": "UpperLeg.R"
+   "UpperLegR": "UpperLeg.R",
+   "Weapon": "Weapon"
   },
   "clips": {
    "aim": 1.6,
@@ -1604,24 +1608,25 @@
    "walk": 1.0
   },
   "eye": [
-   -0.021,
-   1.595,
-   0.17
+   -0.029,
+   1.638,
+   0.077
   ],
   "file": "human_pyre.glb",
-  "fireAt": 0.15,
+  "fireAt": 0.3,
   "height": 1.84,
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   -0.188,
-   0.947,
-   0.681
+   0.91,
+   0.785,
+   0.445
   ],
   "nodes": [],
   "radius": 0.3,
   "style": "hip",
-  "tris": 4552
+  "tris": 13943,
+  "source": "meshy"
  },
  "human_storm": {
   "bones": {

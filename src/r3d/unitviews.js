@@ -23,7 +23,7 @@ class View {
       this.mixer = new THREE.AnimationMixer(this.obj); this.actions = {}; for (const k in m.clips) { const a = this.mixer.clipAction(m.clips[k]); this.actions[k] = a; if (['attack', 'hit', 'death', 'death2', 'melee', 'throw'].includes(k)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } }
       this.nodes = {}; this.bones = {}; this.obj.traverse(o => { const n = norm(o.name); if (o.isBone) this.bones[n] = o; this.nodes[n] = o; if (o.isSkinnedMesh) o.frustumCulled = false; });
       this.turret = this.nodes.turret || null; this.rotors = Object.keys(this.nodes).filter(k => k.startsWith('rotor')).map(k => this.nodes[k]); this.wheels = Object.keys(this.nodes).filter(k => k.startsWith('wheel')).map(k => this.nodes[k]);
-      this.muzzle = this.nodes.muzzle || null; this.play(this.actions.idle ? 'idle' : Object.keys(this.actions)[0], 0); if (this.mixer) this.mixer.update(Math.random() * 2);
+      this.muzzle = this.nodes.muzzle || null; this.muzzle2 = this.nodes.muzzle2 || null; this.mzi = 0; this.play(this.actions.idle ? 'idle' : Object.keys(this.actions)[0], 0); if (this.mixer) this.mixer.update(Math.random() * 2);
     } else if (!this.obj) { this.obj = placeholder(this.u.def, this.u.side); this.root.add(this.obj); this.h = 1.7; this.waiting = !!info; }
   }
   play(name, fade = 0.18, ts = 1) {
@@ -31,7 +31,7 @@ class View {
     if (this.cur === a) { a.timeScale = ts; return; }
     a.reset(); a.timeScale = ts; a.setEffectiveWeight(1); a.play(); if (this.cur && fade > 0) a.crossFadeFrom(this.cur, fade, false); else if (this.cur) this.cur.stop(); this.cur = a; this.curName = name;
   }
-  muzzlePos(out) { if (this.muzzle) { this.muzzle.getWorldPosition(out); return out; } out.copy(this.root.position); out.y += this.h * 0.75 + (this.obj && this.obj.userData.placeholder && this.u.def.fly ? 5 : 0); return out; }
+  muzzlePos(out) { if (this.muzzle) { const m = this.muzzle2 && (this.mzi++ & 1) ? this.muzzle2 : this.muzzle; m.getWorldPosition(out); return out; } out.copy(this.root.position); out.y += this.h * 0.75 + (this.obj && this.obj.userData.placeholder && this.u.def.fly ? 5 : 0); return out; }
   headPos(out) { const hb = this.bones && this.bones.head; if (hb) return hb.getWorldPosition(out); out.copy(this.root.position); out.y += this.h * 0.9; return out; }
   update(dt, T) {
     const u = this.u, V = this.V; if (this.waiting && !this.model) { const m = V.R.assets.getUnit(this.key); if (m) { this.waiting = false; this.tryModel(); } }
