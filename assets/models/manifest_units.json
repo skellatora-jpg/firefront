@@ -712,25 +712,29 @@
    "ShoulderL": "Shoulder.L",
    "ShoulderR": "Shoulder.R",
    "Spine": "Spine",
+   "Spine1": "Spine1",
+   "ToeL": "Toe.L",
+   "ToeR": "Toe.R",
    "UpperArmL": "UpperArm.L",
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
-   "UpperLegR": "UpperLeg.R"
+   "UpperLegR": "UpperLeg.R",
+   "Weapon": "Weapon"
   },
   "clips": {
-   "aim": 1.6,
-   "attack": 0.9,
-   "death": 1.8,
-   "death2": 1.6,
-   "hit": 0.3,
-   "idle": 3.5,
-   "run": 1.2,
-   "walk": 1.7
+   "aim": 2.0,
+   "attack": 0.42,
+   "death": 3.5,
+   "death2": 2.67,
+   "hit": 3.0,
+   "idle": 4.0,
+   "run": 3.25,
+   "walk": 3.25
   },
   "eye": [
-   -0.02,
-   4.624,
-   0.498
+   -0.012,
+   4.855,
+   0.336
   ],
   "file": "elf_sentinel.glb",
   "fireAt": 0.22,
@@ -738,14 +742,15 @@
   "hover": 0.0,
   "kind": "walker",
   "muzzle": [
-   -0.766,
-   3.35,
-   3.188
+   -3.949,
+   4.05,
+   0.828
   ],
   "nodes": [],
-  "radius": 0.87,
+  "radius": 2.35,
+  "source": "meshy-tpose",
   "style": "armgun",
-  "tris": 3294
+  "tris": 26871
  },
  "elf_skimmer": {
   "bones": {
@@ -1366,40 +1371,45 @@
    "ShoulderL": "Shoulder.L",
    "ShoulderR": "Shoulder.R",
    "Spine": "Spine",
+   "Spine1": "Spine1",
+   "ToeL": "Toe.L",
+   "ToeR": "Toe.R",
    "UpperArmL": "UpperArm.L",
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
-   "UpperLegR": "UpperLeg.R"
+   "UpperLegR": "UpperLeg.R",
+   "Weapon": "Weapon"
   },
   "clips": {
-   "aim": 1.6,
-   "attack": 0.6,
-   "death": 1.8,
-   "death2": 1.6,
-   "hit": 0.3,
-   "idle": 3.5,
-   "run": 1.2,
-   "walk": 1.7
+   "aim": 2.0,
+   "attack": 0.42,
+   "death": 3.5,
+   "death2": 2.67,
+   "hit": 3.0,
+   "idle": 4.0,
+   "run": 3.25,
+   "walk": 3.25
   },
   "eye": [
-   -0.016,
-   3.667,
-   0.395
+   -0.011,
+   3.574,
+   0.597
   ],
   "file": "goblin_stompa.glb",
   "fireAt": 0.22,
-  "height": 4.25,
+  "height": 4.54,
   "hover": 0.0,
   "kind": "walker",
   "muzzle": [
-   -0.786,
-   2.669,
-   2.342
+   -1.814,
+   -0.231,
+   2.57
   ],
   "nodes": [],
-  "radius": 0.97,
+  "radius": 1.97,
+  "source": "meshy-tpose",
   "style": "armgun",
-  "tris": 3568
+  "tris": 23378
  },
  "human_bastion": {
   "bones": {

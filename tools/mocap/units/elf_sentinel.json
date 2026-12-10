@@ -1,0 +1,26 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/dl/rig_elf_sentinel.glb",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/elf_sentinel.blend",
+ "height": 5.65,
+ "weapons": [
+  {
+   "bone": "Weapon",
+   "hand": "R",
+   "glb": "/tmp/claude-0/s/570087963266/scratchpad/regen/ws/out/w_plasmacannon.glb",
+   "scale": 2.35,
+   "hold": "gun",
+   "grip": [
+    0.27,
+    -0.1
+   ],
+   "muzzle": [
+    -0.5,
+    0.03
+   ],
+   "lh": [
+    -0.15,
+    -0.1
+   ]
+  }
+ ]
+}

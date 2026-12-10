@@ -78,6 +78,7 @@ def unit(key, h, weapons=(), style='hand', atk='melee', **kw):
 unit('elf_dawn', 1.84, [wp('shurikencat', 1.0)], 'rifle2h', gunBack=0.1, skirt=0.8, istyle='rifle')
 unit('elf_thorn', 1.84, [wp('longbow', 1.45, hand='L', hold='bow')], atk='bow', skirt=1.0, istyle='bow')
 unit('elf_wraithd', 1.94, [wp('sabre', 0.85, hold='sword'), wp('sabre', 0.85, bone='Weapon2', hand='L', hold='sword')], atk='combo', istyle='dual')
+unit('elf_sentinel', 5.65, [wp('plasmacannon', 2.35)], 'rifle2h', gunBack=0.15, istyle='armgun', kind='walker')
 unit('elf_starseer', 2.13, [wp('elfstaff', 1.9, hold='staff')], atk='cast', skirt=1.0, istyle='staff')
 # ---------------- demons ----------------
 unit('demon_imp', 1.18, [], atk='cast', fly=True, hover=1.5, armflap=[62, 22, 2.6, -10], legBend=[25, 55, 20], muzzleHand='R', istyle='cast', kind='hum')
@@ -99,6 +100,7 @@ unit('goblin_boomstick', 1.61, [wp('shotgun', 0.95)], 'rifle2h', gunBack=0.12, i
 unit('goblin_rokkit', 1.52, [wp('rokkit', 1.2)], 'shoulder', contact=-0.1, sx=0.09, sz=0.02, istyle='shoulder')
 unit('goblin_sneaky', 1.33, [wp('dagger', 0.5, hold='sword'), wp('dagger', 0.5, bone='Weapon2', hand='L', hold='sword')], atk='combo', skirt=0.7, istyle='dual')
 unit('goblin_stikk', 1.25, [], atk='throw', muzzleHand='R', istyle='throw', rig='rig_goblin_grot')
+unit('goblin_stompa', 4.25, [wp('shotgun', 3.4)], 'rifle2h', gunBack=0.15, istyle='armgun', kind='walker')
 unit('goblin_boss', 2.5, [wp('choppa', 1.4, hold='sword')], atk='hammer', posture=[6, -2], istyle='melee')
 # ---------------- aliens ----------------
 unit('alien_infil', 1.58, [wp('plasmapistol', 0.42)], 'pistol', istyle='pistol')
@@ -123,6 +125,7 @@ def write(key):
         if k in kw: b[k] = kw[k]
     rs = 'hand' if u['style'] in ('hand', 'pistol') else u['style']
     rt = dict(rig=f'{R}/b/{key}.blend', out=f'{R}/b/out/{key}.glb', style=rs, clips=clips(u['style'], u['atk'], kw.get('fly', False)))
+    if kw.get('kind') == 'walker': rt['clips']['run'] = dict(rt['clips']['walk'])   # heavy walkers never sprint
     for k in RT_KEYS:
         if k in kw: rt[k] = kw[k]
     if kw.get('fly'):
