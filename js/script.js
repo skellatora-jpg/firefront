@@ -91,6 +91,7 @@ class MissionScript {
       case 'own': { const o = this.obj(a.obj); if (o) { o.owner = a.side; o.prog = a.side === 0 ? 1 : a.side === 1 ? -1 : 0; o.heldT = 30; } break; }
       case 'lock': { const o = this.obj(a.obj); if (o) o.locked = a.v !== false; break; }
       case 'mark': { const o = this.obj(a.obj); if (o) o.mission = a.v !== false; break; }
+      case 'heal': for (const sq of this.tagged(a.tag)) for (const u of sq.units) if (u.alive) { if (a.boost) u.maxHp *= a.boost; u.hp = Math.max(u.hp, u.maxHp * (a.frac || 1)); if (sq.morale !== undefined) sq.morale = Math.max(sq.morale, 80); } break;
       case 'kill': for (const sq of this.tagged(a.tag)) for (const u of sq.units) if (u.alive) g.kill(u, null); break;
       case 'research': g.sides[a.side || 0].done[a.id] = true; g.onResearch(a.side || 0, a.id); break;
       case 'collapse': { const b = g.buildings.find(q => q.name === a.name && !q.collapsed); if (b) g.collapse(b); break; }
@@ -103,7 +104,7 @@ class MissionScript {
     switch (o.type) {
       case 'lane': sq.scripted = false; sq.order = null; if (o.lane !== undefined) sq.lane = o.lane; if (o.stance) sq.stance = o.stance; break;
       case 'hq': { const h = g.hq[sq.side === 0 ? 1 : 0]; sq.order = { type: 'attack', x: h.x + (h.side ? -150 : 150), y: h.y + U.rand(-80, 80) }; break; }
-      case 'path': sq.route = { pts: o.pts.slice(), i: 0, then: o.then || null, escort: o.escort || 0 }; sq.order = { type: 'move', x: o.pts[0][0], y: o.pts[0][1] }; break;
+      case 'path': sq.route = { pts: o.pts.slice(), i: 0, then: o.then || null, escort: o.escort || 0, escortN: o.escortN || 1 }; sq.order = { type: 'move', x: o.pts[0][0], y: o.pts[0][1] }; break;
       case 'follow': sq.follow = o.tag; sq.order = { type: 'escort', x: sq.anchor[0], y: sq.anchor[1] }; break;
       default: { const [x, y] = this.pos(o); sq.order = { type: o.type, x: x + U.rand(-20, 20), y: y + U.rand(-20, 20), face: o.face }; if (o.type === 'defend') sq.stance = 'hold'; }
     }
@@ -117,7 +118,7 @@ class MissionScript {
     for (const o of g.objectives) if (o.owner === 0 || o.owner === 1) { const k = o.id + ':' + o.owner; this.held[k] = (this.held[k] || 0) + step; }
     // scripted routes (convoys, patrols) and followers
     for (const sq of g.squads) { if (!sq.alive) continue;
-      if (sq.route) { const r = sq.route, p = r.pts[r.i]; const [cx, cy] = sq.center(); if (r.escort) { let ok = false; for (const u of g.queryAll(cx, cy, r.escort)) if (u.side === sq.side && u.squad.tag !== sq.tag) { ok = true; break; } sq.order = ok ? { type: 'move', x: p[0], y: p[1] } : { type: 'move', x: cx, y: cy }; r.waiting = !ok; } if (U.dist(cx, cy, p[0], p[1]) < 90) { r.i++; if (r.i >= r.pts.length) { sq.route = null; if (r.then) this.order(sq, r.then); } else sq.order = { type: 'move', x: r.pts[r.i][0], y: r.pts[r.i][1] }; } }
+      if (sq.route) { const r = sq.route, p = r.pts[r.i]; const [cx, cy] = sq.center(); if (r.escort) { let ok = false, nE = 0; for (const u of g.queryAll(cx, cy, r.escort)) if (u.side === sq.side && u.alive && u.squad.tag !== sq.tag && ++nE >= r.escortN) { ok = true; break; } sq.order = ok ? { type: 'move', x: p[0], y: p[1] } : { type: 'move', x: cx, y: cy }; r.waiting = !ok; } if (U.dist(cx, cy, p[0], p[1]) < 90) { r.i++; if (r.i >= r.pts.length) { sq.route = null; if (r.then) this.order(sq, r.then); } else sq.order = { type: 'move', x: r.pts[r.i][0], y: r.pts[r.i][1] }; } }
       if (sq.follow) { const l = this.tagged(sq.follow); if (l.length) { const [x, y] = l[0].center(); sq.order = { type: 'escort', x: x + (sq.id % 3 - 1) * 60, y: y + ((sq.id >> 2) % 3 - 1) * 60 }; } else { sq.follow = null; sq.scripted = false; sq.order = null; } } }
     for (const t of this.triggers) {
       if (!t.on || g.time < t.next || g.over) continue;

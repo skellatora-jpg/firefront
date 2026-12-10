@@ -219,7 +219,7 @@ class Game {
   }
   splash(x, y, r, dmg, dtype, src, exclude, suppress, ff) {
     const side = src ? src.side : -1;
-    for (const u of this.queryAll(x, y, r)) { if (u === exclude || !u.alive) continue; const own = side >= 0 && u.side === side; if (own && !ff) continue; const f = 1 - U.dist(x, y, u.x, u.y) / (r + u.r) * 0.6; this.damage(u, dmg * f, dtype, src, own ? { ff: true } : null); if (suppress && !own) u.supp += suppress; }
+    for (const u of this.queryAll(x, y, r)) { if (u === exclude || !u.alive) continue; const own = side >= 0 && u.side === side; if (own && !ff) continue; const f = 1 - U.dist(x, y, u.x, u.y) / (r + u.r) * 0.6; this.damage(u, dmg * f * (own ? 0.35 : 1), dtype, src, own ? { ff: true } : null); if (suppress && !own) u.supp += suppress; }
     for (const s of this.structs) if (s.alive && s.side !== side && U.dist(x, y, s.x, s.y) < r + s.r) this.damage(s, dmg * 0.6, dtype, src);
     if (dtype === 'blast' || dtype === 'plasma' || dtype === 'fire' && r > 40) { Physics.blast(this, x, y, r * 1.4, dmg * 9, src); if (r >= 40 && dtype !== 'fire') for (const b of this.buildings) if (!b.collapsed && this.world.inRect(b, x, y, r * 0.6)) this.damageBuilding(b, dmg * 0.5); }
   }
