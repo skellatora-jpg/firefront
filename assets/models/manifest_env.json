@@ -1099,5 +1099,75 @@
   "vertexColors": "COLOR_0 holds baked AO/grime (multiply with base colour)",
   "debris": "nodes chunk0..5 each centred at the origin",
   "flag": "node \"cloth\" (12x6 quad grid, 1.5x1.0 m, pivot at the pole) is meant to be waved in a vertex shader"
+ },
+ "decor": {
+  "reeds": {
+   "file": "env_reeds.glb",
+   "nodes": [
+    "reeds_a",
+    "reeds_b",
+    "reeds_c"
+   ]
+  },
+  "moss": {
+   "file": "env_moss.glb",
+   "nodes": [
+    "leafy_a",
+    "leafy_b",
+    "leafy_c",
+    "tuft_a",
+    "tuft_b",
+    "mound_a",
+    "mound_b",
+    "mound_c"
+   ]
+  },
+  "ruins": {
+   "file": "env_ruins.glb",
+   "nodes": [
+    "arch_a",
+    "arch_b",
+    "arch_c",
+    "wall_a",
+    "wall_b",
+    "wall_c"
+   ]
+  },
+  "rocks": {
+   "file": "env_rocks.glb",
+   "nodes": [
+    "outcrop",
+    "rock_a",
+    "rock_b",
+    "rock_c"
+   ]
+  },
+  "wood": {
+   "file": "env_deadwood.glb",
+   "nodes": [
+    "stump_log",
+    "stump",
+    "snag",
+    "stump_small",
+    "branch"
+   ]
+  },
+  "branches": {
+   "file": "env_branches.glb",
+   "nodes": [
+    "branch_a",
+    "branch_b"
+   ],
+   "credit": "Poly Haven dry_branches_medium_01 (CC0)"
+  },
+  "shrub": {
+   "file": "env_shrub.glb",
+   "nodes": [
+    "shrub_a",
+    "shrub_b",
+    "shrub_c"
+   ],
+   "credit": "Poly Haven wild_rooibos_bush (CC0)"
+  }
  }
 }

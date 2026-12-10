@@ -97,6 +97,7 @@ def fk(sf, hips_pos, extra=None, ov=None):
             d = MAP[n][0]; src = ov if (ov is not None and n in OVB) else sf
             Ds = src[d].to_quaternion() @ SRQ[d].inverted(); r = Ds @ Q[n] @ REST[n].to_quaternion()
         else: r = Mpre.to_quaternion()
+        if n in REPL: r = REPL[n] @ REST[n].to_quaternion()   # designed pose, ignores the source clip (flying legs)
         if extra and n in extra: r = extra[n] @ r
         M[n] = LR(hips_pos if not p else Mpre.to_translation(), r)
     return M
@@ -144,7 +145,7 @@ LH2 = style in ('rifle2h',) and 'Weapon' in WI and PAR['Weapon'] == 'Hand.R' and
 print('style', style, 'scale', round(SCALE, 3), 'lefthand-on-weapon', LH2)
 # reference placement (rifle aim frame) computed lazily
 REF = {}
-HS = 1.0; OVB = set()
+HS = 1.0; OVB = set(); REPL = {}
 def hips_for(sf, srest_h, base, inplace_line, i):
     p = sf['Hips'].to_translation()
     if inplace_line: lx, ly = inplace_line(i); dx, dy = p.x - lx, p.y - ly
@@ -279,13 +280,26 @@ def build(name, spec):
                 q = Quaternion(Vector((0, 1, 0)), -sg * a) @ Quaternion(Vector((1, 0, 0)), math.radians(af[3] if len(af) > 3 else 0))
                 for n in ('UpperArm.', 'LowerArm.', 'Hand.'):
                     if n + s_ in A.bones: extra[n + s_] = q @ extra.get(n + s_, Quaternion())
-        lb = spec.get('legBend', cfg.get('legBend') if spec.get('fly', False) else None)
-        if lb:
-            k = Vector((1, 0, 0)); sw = math.radians(4) * math.sin(ph * max(1, round(nfr / FPS * 0.5)))
-            for s_, sg in (('L', 1), ('R', -1)):
-                a1 = math.radians(lb[0]) + sg * sw; a2 = a1 - math.radians(lb[1])
-                for n, a in (('UpperLeg.' + s_, a1), ('LowerLeg.' + s_, a2), ('Foot.' + s_, a2 - math.radians(lb[2] if len(lb) > 2 else 0)), ('Toe.' + s_, a2 - math.radians(lb[2] if len(lb) > 2 else 0))):
-                    if n in A.bones: extra[n] = Quaternion(k, a) @ extra.get(n, Quaternion())
+        REPL.clear()
+        if spec.get('fly'):
+            # flight pose: body leans into travel, legs trail behind with relaxed knees, toes pointed (never a standing stance)
+            fl = cfg.get('flyPose', {}); kind = spec.get('flyKind', 'idle')
+            lean = math.radians(fl.get(kind, {'idle': 8, 'aim': 12, 'walk': 26, 'run': 38, 'attack': 14}[kind]))
+            kx = Vector((1, 0, 0)); cyc = max(1, round(nfr / FPS * fl.get('drift', 0.45))) if loop else 1
+            for n in MAP:
+                if not n.startswith(('UpperLeg', 'LowerLeg', 'Foot', 'Toe')): extra[n] = Quaternion(kx, lean) @ extra.get(n, Quaternion())
+            for n in ('Neck', 'Head'):   # keep the eyes on the horizon
+                if n in A.bones: extra[n] = Quaternion(kx, -lean * (0.35 if n == 'Neck' else 0.3)) @ extra[n]
+            trail = math.radians(fl.get('trail', 14)); kn = fl.get('knee', [34, 58]); pt = math.radians(fl.get('point', 62))
+            for s_, sg, i in (('L', 1, 0), ('R', -1, 1)):
+                dr = math.radians(fl.get('dangle', 5)) * math.sin(cyc * ph + i * 2.1)
+                th = lean + trail + math.radians(-6 if i == 0 else 9) + dr   # thigh: back from vertical (positive = trailing)
+                sh_ = th + math.radians(kn[i]) + 0.6 * dr                     # shin swings further back: knee bent, foot behind
+                ft = sh_ + pt                                                 # foot nearly in line with the shin: pointed toes
+                for n, a in (('UpperLeg.' + s_, th), ('LowerLeg.' + s_, sh_), ('Foot.' + s_, ft), ('Toe.' + s_, ft + math.radians(12))):
+                    if n in A.bones: REPL[n] = Quaternion(kx, a)
+                if 'UpperLeg.' + s_ in A.bones:   # a touch of splay so the legs don't fuse into one silhouette
+                    REPL['UpperLeg.' + s_] = Quaternion(UP.cross(kx).normalized(), sg * math.radians(fl.get('splay', 4))) @ REPL['UpperLeg.' + s_]
         e = recoil_e(t) if 'hold' in spec else 0
         if e: extra['Chest'] = Quaternion(Vector((1, 0, 0)), -math.radians(spec.get('kickChest', 3)) * e) @ extra.get('Chest', Quaternion())
         ov = ovf[fi % len(ovf)] if ovf else None

@@ -3,6 +3,20 @@ import { PX, clamp, lerp } from './util.js';
 import { norm } from './assets.js';
 import { Ragdoll } from './ragdoll.js';
 
+// rotor nodes that are not spinning blades: VTOL engine pods tilt with speed, drone limbs sway
+// natural ground speed (m/s at timeScale 1) of walk/run: how fast the planted foot slides back under the body
+function measureStride(obj, m, B, h) {
+  const out = {}; const fl = B.footl || B.leftfoot || B.mixamorigleftfoot, fr = B.footr || B.rightfoot || B.mixamorigrightfoot; if (!fl || !fr) return out;
+  const mx = new THREE.AnimationMixer(obj); const p = new THREE.Vector3();
+  for (const n of ['walk', 'run']) { const c = m.clips[n]; if (!c) continue; const a = mx.clipAction(c); a.play(); const N = Math.max(48, Math.round(c.duration * 40)), dt = c.duration / N; const S = [[], []];
+    for (let i = 0; i <= N; i++) { mx.setTime(dt * i); obj.updateMatrixWorld(true); [fl, fr].forEach((f, k) => { f.getWorldPosition(p); obj.worldToLocal(p); S[k].push([p.y, p.z]); }); }
+    const v = [];
+    for (const F of S) { const ylo = Math.min(...F.map(q => q[0])); const g = ylo + 0.05 * (h || 1.8);
+      for (let i = 1; i < F.length; i++) if (F[i][0] < g && F[i - 1][0] < g) { const d = F[i - 1][1] - F[i][1]; if (d > 0) v.push(d / dt); } }
+    a.stop(); mx.uncacheAction(c); if (v.length > 4) { v.sort((x, y) => x - y); out[n] = v[Math.floor(v.length / 2)]; } }
+  mx.stopAllAction(); return out;
+}
+export const ROTOR_MODE = { human_vulture: 'tilt', alien_drone: 'sway' };
 const SIDE_COL = [0x4aa8ff, 0xff5a4a, 0xc8c8a0];
 const _up = new THREE.Vector3(0, 1, 0), _ax = new THREE.Vector3(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion(), _pq2 = new THREE.Quaternion();
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _o = new THREE.Object3D();
@@ -24,6 +38,7 @@ class View {
       this.mixer = new THREE.AnimationMixer(this.obj); this.actions = {}; for (const k in m.clips) { const a = this.mixer.clipAction(m.clips[k]); this.actions[k] = a; if (['attack', 'hit', 'death', 'death2', 'melee', 'throw'].includes(k)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } }
       this.nodes = {}; this.bones = {}; this.obj.traverse(o => { const n = norm(o.name); if (o.isBone) this.bones[n] = o; this.nodes[n] = o; if (o.isSkinnedMesh) o.frustumCulled = false; });
       this.turret = this.nodes.turret || null; this.rotors = Object.keys(this.nodes).filter(k => k.startsWith('rotor')).map(k => this.nodes[k]); this.wheels = Object.keys(this.nodes).filter(k => k.startsWith('wheel')).map(k => this.nodes[k]);
+      if (!m.stride) m.stride = measureStride(this.obj, m, this.bones, this.h);
       this.muzzle = this.nodes.muzzle || null; this.muzzle2 = this.nodes.muzzle2 || null; this.mzi = 0; this.play(this.actions.idle ? 'idle' : Object.keys(this.actions)[0], 0); if (this.mixer) this.mixer.update(Math.random() * 2);
     } else if (!this.obj) { this.obj = placeholder(this.u.def, this.u.side); this.root.add(this.obj); this.h = 1.7; this.waiting = !!info; }
   }
@@ -41,7 +56,10 @@ class View {
     let ty = T.heightAt(u.x, u.y); if (u.def.fly || u.mode === 1) ty = Math.max(ty, 0); const air = (u.zz !== undefined ? u.zz : 0);
     const kb = (!u.def.fly && u.z > 0) ? u.z * PX : 0;
     this.root.position.set(x, lerp(this.root.position.y, ty, 1 - Math.exp(-dt * 14)) , z); if (Math.abs(this.root.position.y - ty) > 3) this.root.position.y = ty; this.lift = kb;
-    if (this.obj) this.obj.position.y = kb;
+    // flyers: each holds its own altitude band and bobs gently, so a swarm isn't a flat sheet
+    let fy = 0; if (u.def.fly && !this.dead) { if (this.altOff === undefined) { const r = Math.sin((u.id || 1) * 12.9898) * 43758.5453; const f = r - Math.floor(r); const hv = (this.info && this.info.hover) || 2; this.altOff = (f - 0.35) * Math.max(1.6, hv * 0.9); this.bobP = f * 6.28; this.bobF = 0.6 + f * 0.5; }
+      this.bobT = (this.bobT || 0) + dt; fy = this.altOff + Math.sin(this.bobT * this.bobF + this.bobP) * 0.25; }
+    if (this.obj) this.obj.position.y = kb + fy;
     // heading
     let ang = null; const tg = u.target; const engaging = tg && tg.alive !== false && (u.atkT > 0 || !u.moving || this.spd < 0.4);
     if (this.fpYaw != null) ang = this.fpYaw; else if (u.ang !== undefined && u.ang !== null) ang = Math.PI / 2 - u.ang; else if (engaging && tg) ang = Math.atan2(tg.x - u.x, tg.y - u.y); else if (inst > 0.5) ang = Math.atan2(dx, dy);
@@ -50,14 +68,21 @@ class View {
     this.aimY = lerp(this.aimY || 0, clamp(aimY, -1.25, 1.25), 1 - Math.exp(-dt * 7)); this.aimP = lerp(this.aimP || 0, clamp(aimP, 0, 0.7), 1 - Math.exp(-dt * 5));
     if (ang != null) { let d = ang - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * (1 - Math.exp(-dt * (this.fpYaw != null ? 40 : 9))); }
     if (this.turret && tg) { const ta = Math.atan2(tg.x - u.x, tg.y - u.y) - this.yaw; this.turret.rotation.y = ta; this.root.rotation.y = this.yaw; } else this.root.rotation.y = this.yaw;
-    for (const r of this.rotors) r.rotation.y += dt * 38; for (const w of this.wheels) w.rotation.x += dt * this.spd * 2.5;
+    const rm = ROTOR_MODE[this.key]; this.rt = (this.rt || 0) + dt;
+    if (rm === 'tilt') { const tl = clamp(this.spd * 0.09, 0, 0.55); for (const r of this.rotors) { if (r.userData.q0 === undefined) r.userData.q0 = r.quaternion.clone(); _q2.setFromAxisAngle(_ax.set(1, 0, 0), -tl + Math.sin(this.rt * 2.1 + r.id) * 0.04); r.quaternion.copy(r.userData.q0).multiply(_q2); } }
+    else if (rm === 'sway') { for (const r of this.rotors) { if (r.userData.q0 === undefined) r.userData.q0 = r.quaternion.clone(); _q2.setFromAxisAngle(_up, Math.sin(this.rt * 0.9) * 0.35); r.quaternion.copy(r.userData.q0).multiply(_q2); } }
+    else for (const r of this.rotors) r.rotation.y += dt * 38; for (const w of this.wheels) w.rotation.x += dt * this.spd * 2.5;
     // animation state
     if (this.mixer) {
       const sc = this.h / 1.8; const atk = u.atkT > this.atkPrev + 0.01 || this.fireEvt; this.atkPrev = u.atkT || 0; this.fireEvt = false;
       const a = this.actions; const dur = n => (a[n] ? a[n].getClip().duration : 1);
       if (atk && a.attack) { this.cur = this.cur === a.attack ? null : this.cur; if (!this.cur) a.attack.stop(); this.play('attack', 0.06, Math.max(1, dur('attack') / Math.max(0.25, (u.def.rof || 1) * 0.95))); this.busy = dur('attack') / (this.cur ? this.cur.timeScale : 1) * 0.92; }
       else if (this.busy > 0) this.busy -= dt;
-      else if (this.spd > 0.35 && (u.moving !== false || this.spd > 1)) { const run = this.spd > 3.1 * sc && a.run; const n = run ? 'run' : 'walk'; const ref = (run ? 2.6 : 1.45) * sc / dur(n); this.play(n, 0.2, clamp(this.spd / ref, 0.45, 2.2)); }
+      else if (this.spd > 0.35 && (u.moving !== false || this.spd > 1)) {
+        // playback rate from the clip's measured stride (metres per cycle) so feet plant instead of sliding
+        const st = this.model && this.model.stride || {}; const wv = st.walk || 1.45 * sc / dur('walk'), rv = a.run ? st.run || 2.6 * sc / dur('run') : 0;
+        // pick the gait whose natural pace is closest: a slow tactical walk is sped up rather than swapped for a sprint
+        const run = a.run && rv > wv * 1.15 && this.spd > wv * 2.2 && this.spd > rv * 0.55; const n = run ? 'run' : 'walk'; this.play(n, 0.2, clamp(this.spd / (run ? rv : wv), 0.3, 4.5)); }
       else if (engaging && a.aim) this.play('aim', 0.2); else this.play('idle', 0.28);
       if (this.vis) { this.mixer.update(dt); this.aimPose(); }
     }

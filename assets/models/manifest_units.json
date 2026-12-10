@@ -32,7 +32,7 @@
    "hit": 3.0,
    "idle": 4.0,
    "run": 0.62,
-   "walk": 1.0
+   "walk": 3.0
   },
   "eye": [
    -0.0,
@@ -125,7 +125,7 @@
    "death": 3.5,
    "death2": 2.67,
    "hit": 3.0,
-   "idle": 4.0,
+   "idle": 3.0,
    "run": 0.5,
    "walk": 3.25
   },
@@ -183,8 +183,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
-   "run": 0.62,
-   "walk": 1.0
+   "run": 0.67,
+   "walk": 3.0
   },
   "eye": [
    -0.0,
@@ -241,7 +241,7 @@
    "hit": 3.0,
    "idle": 4.0,
    "run": 0.62,
-   "walk": 1.0
+   "walk": 3.5
   },
   "eye": [
    0.0,
@@ -326,7 +326,11 @@
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
    "UpperLegR": "UpperLeg.R",
-   "Weapon": "Weapon"
+   "Weapon": "Weapon",
+   "Wing1L": "Wing1.L",
+   "Wing1R": "Wing1.R",
+   "Wing2L": "Wing2.L",
+   "Wing2R": "Wing2.R"
   },
   "clips": {
    "aim": 1.67,
@@ -339,9 +343,9 @@
    "walk": 5.5
   },
   "eye": [
-   0.0,
-   2.4,
-   0.358
+   -0.012,
+   2.313,
+   0.28
   ],
   "file": "demon_archfiend.glb",
   "fireAt": 0.5,
@@ -349,15 +353,15 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   -1.062,
-   1.54,
-   1.84
+   -1.638,
+   1.664,
+   1.617
   ],
   "nodes": [],
-  "radius": 1.17,
+  "radius": 1.09,
   "source": "meshy-tpose",
   "style": "melee",
-  "tris": 23922
+  "tris": 38687
  },
  "demon_behemoth": {
   "bones": {
@@ -446,7 +450,7 @@
    "hit": 3.0,
    "idle": 4.0,
    "run": 0.62,
-   "walk": 5.5
+   "walk": 4.08
   },
   "eye": [
    -0.012,
@@ -459,12 +463,12 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   -1.011,
-   1.27,
-   1.113
+   -0.969,
+   1.236,
+   1.332
   ],
   "nodes": [],
-  "radius": 1.0,
+  "radius": 1.01,
   "source": "meshy-tpose",
   "style": "melee",
   "tris": 17563
@@ -492,7 +496,11 @@
    "UpperArmL": "UpperArm.L",
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
-   "UpperLegR": "UpperLeg.R"
+   "UpperLegR": "UpperLeg.R",
+   "Wing1L": "Wing1.L",
+   "Wing1R": "Wing1.R",
+   "Wing2L": "Wing2.L",
+   "Wing2R": "Wing2.R"
   },
   "clips": {
    "aim": 1.67,
@@ -558,7 +566,7 @@
    "hit": 3.0,
    "idle": 4.0,
    "run": 0.62,
-   "walk": 1.0
+   "walk": 4.08
   },
   "eye": [
    -0.0,
@@ -614,8 +622,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
-   "run": 0.62,
-   "walk": 1.0
+   "run": 0.67,
+   "walk": 3.5
   },
   "eye": [
    -0.004,
@@ -670,7 +678,7 @@
    "death": 3.5,
    "death2": 2.67,
    "hit": 3.0,
-   "idle": 4.0,
+   "idle": 3.0,
    "run": 0.5,
    "walk": 3.25
   },
@@ -727,7 +735,7 @@
    "death": 3.5,
    "death2": 2.67,
    "hit": 3.0,
-   "idle": 4.0,
+   "idle": 3.0,
    "run": 3.25,
    "walk": 3.25
   },
@@ -824,7 +832,7 @@
    "hit": 3.0,
    "idle": 4.0,
    "run": 0.62,
-   "walk": 1.0
+   "walk": 3.5
   },
   "eye": [
    0.009,
@@ -880,8 +888,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
-   "run": 0.62,
-   "walk": 1.0
+   "run": 0.67,
+   "walk": 3.5
   },
   "eye": [
    -0.0,
@@ -938,8 +946,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
-   "run": 0.62,
-   "walk": 1.0
+   "run": 0.67,
+   "walk": 3.0
   },
   "eye": [
    -0.004,
@@ -999,9 +1007,9 @@
    "death": 3.5,
    "death2": 2.67,
    "hit": 3.0,
-   "idle": 4.0,
-   "run": 0.5,
-   "walk": 3.25
+   "idle": 3.0,
+   "run": 0.83,
+   "walk": 1.12
   },
   "eye": [
    -0.004,
@@ -1114,8 +1122,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
-   "run": 0.62,
-   "walk": 1.0
+   "run": 0.83,
+   "walk": 2.79
   },
   "eye": [
    0.0,
@@ -1212,7 +1220,7 @@
    "hit": 3.0,
    "idle": 4.0,
    "run": 0.5,
-   "walk": 3.25
+   "walk": 2.79
   },
   "eye": [
    0.003,
@@ -1269,8 +1277,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
-   "run": 0.62,
-   "walk": 1.0
+   "run": 0.83,
+   "walk": 2.79
   },
   "eye": [
    -0.003,
@@ -1330,8 +1338,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
-   "run": 0.62,
-   "walk": 1.0
+   "run": 2.0,
+   "walk": 2.79
   },
   "eye": [
    0.0,
@@ -1386,7 +1394,7 @@
    "death": 3.5,
    "death2": 2.67,
    "hit": 3.0,
-   "idle": 4.0,
+   "idle": 3.0,
    "run": 3.25,
    "walk": 3.25
   },
@@ -1467,6 +1475,9 @@
    "ShoulderL": "Shoulder.L",
    "ShoulderR": "Shoulder.R",
    "Spine": "Spine",
+   "Spine1": "Spine1",
+   "ToeL": "Toe.L",
+   "ToeR": "Toe.R",
    "UpperArmL": "UpperArm.L",
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
@@ -1475,19 +1486,19 @@
    "Weapon2": "Weapon2"
   },
   "clips": {
-   "aim": 1.6,
-   "attack": 0.5,
-   "death": 1.3,
-   "death2": 1.1,
-   "hit": 0.3,
-   "idle": 3.0,
-   "run": 0.7,
+   "aim": 2.0,
+   "attack": 0.38,
+   "death": 3.5,
+   "death2": 2.67,
+   "hit": 3.0,
+   "idle": 4.0,
+   "run": 0.62,
    "walk": 1.0
   },
   "eye": [
-   -0.025,
-   1.824,
-   0.363
+   -0.005,
+   1.938,
+   0.246
   ],
   "file": "human_commissar.glb",
   "fireAt": 0.3,
@@ -1495,17 +1506,17 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   -0.449,
-   0.824,
-   0.123
+   -1.068,
+   1.436,
+   0.457
   ],
   "muzzle2": [
-   -0.27,
-   1.035,
-   0.955
+   0.816,
+   1.448,
+   1.041
   ],
   "nodes": [],
-  "radius": 0.35,
+  "radius": 0.76,
   "source": "meshy-tpose",
   "style": "pistol",
   "tris": 19071
@@ -1583,6 +1594,9 @@
    "ShoulderL": "Shoulder.L",
    "ShoulderR": "Shoulder.R",
    "Spine": "Spine",
+   "Spine1": "Spine1",
+   "ToeL": "Toe.L",
+   "ToeR": "Toe.R",
    "UpperArmL": "UpperArm.L",
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
@@ -1590,19 +1604,19 @@
    "Weapon": "Weapon"
   },
   "clips": {
-   "aim": 1.6,
-   "attack": 0.5,
-   "death": 1.3,
-   "death2": 1.1,
-   "hit": 0.3,
+   "aim": 2.0,
+   "attack": 0.42,
+   "death": 3.5,
+   "death2": 2.67,
+   "hit": 3.0,
    "idle": 3.0,
-   "run": 0.7,
-   "walk": 1.0
+   "run": 0.5,
+   "walk": 3.25
   },
   "eye": [
-   -0.017,
-   1.617,
-   0.23
+   -0.008,
+   1.694,
+   0.153
   ],
   "file": "human_guard.glb",
   "fireAt": 0.3,
@@ -1610,12 +1624,12 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   0.134,
-   0.632,
-   0.689
+   -1.32,
+   1.205,
+   0.787
   ],
   "nodes": [],
-  "radius": 0.3,
+  "radius": 0.82,
   "source": "meshy-tpose",
   "style": "rifle",
   "tris": 19886
@@ -1637,6 +1651,9 @@
    "ShoulderL": "Shoulder.L",
    "ShoulderR": "Shoulder.R",
    "Spine": "Spine",
+   "Spine1": "Spine1",
+   "ToeL": "Toe.L",
+   "ToeR": "Toe.R",
    "UpperArmL": "UpperArm.L",
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
@@ -1644,19 +1661,19 @@
    "Weapon": "Weapon"
   },
   "clips": {
-   "aim": 1.6,
-   "attack": 0.7,
-   "death": 1.3,
-   "death2": 1.1,
-   "hit": 0.3,
-   "idle": 3.0,
-   "run": 0.7,
-   "walk": 1.0
+   "aim": 2.0,
+   "attack": 0.5,
+   "death": 3.5,
+   "death2": 2.67,
+   "hit": 3.0,
+   "idle": 4.0,
+   "run": 0.5,
+   "walk": 3.25
   },
   "eye": [
-   -0.009,
-   1.633,
-   0.331
+   -0.004,
+   1.68,
+   0.232
   ],
   "file": "human_lancer.glb",
   "fireAt": 0.3,
@@ -1664,12 +1681,12 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   -0.297,
-   1.402,
-   0.911
+   -1.485,
+   1.347,
+   0.389
   ],
   "nodes": [],
-  "radius": 0.3,
+  "radius": 0.69,
   "source": "meshy-tpose",
   "style": "shoulder",
   "tris": 19936
@@ -1691,6 +1708,9 @@
    "ShoulderL": "Shoulder.L",
    "ShoulderR": "Shoulder.R",
    "Spine": "Spine",
+   "Spine1": "Spine1",
+   "ToeL": "Toe.L",
+   "ToeR": "Toe.R",
    "UpperArmL": "UpperArm.L",
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
@@ -1698,19 +1718,19 @@
    "Weapon": "Weapon"
   },
   "clips": {
-   "aim": 1.6,
-   "attack": 0.5,
-   "death": 1.3,
-   "death2": 1.1,
-   "hit": 0.3,
+   "aim": 2.0,
+   "attack": 0.42,
+   "death": 3.5,
+   "death2": 2.67,
+   "hit": 3.0,
    "idle": 3.0,
-   "run": 0.7,
-   "walk": 1.0
+   "run": 0.5,
+   "walk": 3.25
   },
   "eye": [
-   -0.011,
-   1.525,
-   0.348
+   -0.004,
+   1.637,
+   0.269
   ],
   "file": "human_pyre.glb",
   "fireAt": 0.3,
@@ -1718,12 +1738,12 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   0.136,
-   0.499,
-   0.711
+   -1.387,
+   0.997,
+   0.807
   ],
   "nodes": [],
-  "radius": 0.3,
+  "radius": 0.79,
   "source": "meshy-tpose",
   "style": "hip",
   "tris": 19698
@@ -1745,6 +1765,9 @@
    "ShoulderL": "Shoulder.L",
    "ShoulderR": "Shoulder.R",
    "Spine": "Spine",
+   "Spine1": "Spine1",
+   "ToeL": "Toe.L",
+   "ToeR": "Toe.R",
    "UpperArmL": "UpperArm.L",
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
@@ -1753,19 +1776,19 @@
    "Weapon2": "Weapon2"
   },
   "clips": {
-   "aim": 1.6,
-   "attack": 0.5,
-   "death": 1.3,
-   "death2": 1.1,
-   "hit": 0.3,
-   "idle": 3.0,
-   "run": 0.7,
-   "walk": 1.0
+   "aim": 1.67,
+   "attack": 0.29,
+   "death": 3.5,
+   "death2": 2.67,
+   "hit": 3.0,
+   "idle": 1.67,
+   "run": 0.5,
+   "walk": 3.25
   },
   "eye": [
-   -0.163,
-   1.475,
-   0.345
+   -0.008,
+   1.692,
+   0.143
   ],
   "file": "human_storm.glb",
   "fireAt": 0.3,
@@ -1773,17 +1796,17 @@
   "hover": 0.0,
   "kind": "hum",
   "muzzle": [
-   -0.611,
-   0.976,
-   0.418
+   -1.171,
+   1.313,
+   0.49
   ],
   "muzzle2": [
-   -0.277,
-   1.044,
-   1.196
+   1.182,
+   1.321,
+   0.474
   ],
   "nodes": [],
-  "radius": 0.32,
+  "radius": 0.85,
   "source": "meshy-tpose",
   "style": "rifle",
   "tris": 24065
@@ -1863,8 +1886,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
-   "run": 0.62,
-   "walk": 1.0
+   "run": 0.67,
+   "walk": 1.12
   },
   "eye": [
    0.0,
@@ -1911,7 +1934,11 @@
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
    "UpperLegR": "UpperLeg.R",
-   "Weapon": "Weapon"
+   "Weapon": "Weapon",
+   "Wing1L": "Wing1.L",
+   "Wing1R": "Wing1.R",
+   "Wing2L": "Wing2.L",
+   "Wing2R": "Wing2.R"
   },
   "clips": {
    "aim": 1.67,
@@ -1978,8 +2005,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
-   "run": 0.62,
-   "walk": 1.0
+   "run": 0.67,
+   "walk": 1.12
   },
   "eye": [
    0.0,
@@ -2042,7 +2069,7 @@
    "hit": 3.0,
    "idle": 4.0,
    "run": 0.62,
-   "walk": 1.0
+   "walk": 1.08
   },
   "eye": [
    -0.009,
@@ -2065,10 +2092,10 @@
    0.227
   ],
   "nodes": [],
-  "radius": 0.93,
+  "radius": 0.92,
   "source": "meshy-tpose",
   "style": "spear",
-  "tris": 26082
+  "tris": 19514
  },
  "reptile_skink": {
   "bones": {
@@ -2102,9 +2129,9 @@
    "death": 3.5,
    "death2": 2.67,
    "hit": 3.0,
-   "idle": 4.0,
-   "run": 0.5,
-   "walk": 3.25
+   "idle": 3.0,
+   "run": 0.67,
+   "walk": 1.12
   },
   "eye": [
    0.003,
@@ -2510,9 +2537,9 @@
    "walk": 1.67
   },
   "eye": [
-   -0.022,
-   2.588,
-   0.069
+   -0.004,
+   2.69,
+   0.048
   ],
   "file": "spirit_banshee.glb",
   "fireAt": 0.5,
@@ -2520,15 +2547,15 @@
   "hover": 1.0,
   "kind": "spirit",
   "muzzle": [
-   -0.694,
-   2.415,
-   0.252
+   -0.725,
+   2.458,
+   -0.021
   ],
   "nodes": [],
-  "radius": 0.48,
+  "radius": 0.39,
   "source": "meshy-tpose",
   "style": "cast",
-  "tris": 9837
+  "tris": 21917
  },
  "spirit_hollow": {
   "bones": {
@@ -2736,7 +2763,7 @@
    "hit": 3.0,
    "idle": 4.0,
    "run": 0.62,
-   "walk": 1.0
+   "walk": 4.08
   },
   "eye": [
    -0.0,
@@ -2759,10 +2786,10 @@
    -0.001
   ],
   "nodes": [],
-  "radius": 0.79,
+  "radius": 0.78,
   "source": "meshy-tpose",
   "style": "melee",
-  "tris": 22874
+  "tris": 16658
  },
  "spirit_wisp": {
   "bones": {

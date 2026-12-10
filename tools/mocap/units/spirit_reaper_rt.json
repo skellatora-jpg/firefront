@@ -6,28 +6,19 @@
   "idle": {
    "src": "idle",
    "fly": true,
-   "posture": [
-    4,
-    -2
-   ],
+   "flyKind": "idle",
    "ground": "none"
   },
   "walk": {
    "src": "combatidle",
    "fly": true,
-   "posture": [
-    -8,
-    -2
-   ],
+   "flyKind": "walk",
    "ground": "none"
   },
   "run": {
    "src": "combatidle",
    "fly": true,
-   "posture": [
-    -8,
-    -2
-   ],
+   "flyKind": "run",
    "ground": "none",
    "flap": [
     42,
@@ -38,10 +29,7 @@
   "aim": {
    "src": "combatidle",
    "fly": true,
-   "posture": [
-    4,
-    -2
-   ],
+   "flyKind": "aim",
    "ground": "none"
   },
   "attack": {
@@ -52,6 +40,7 @@
    ],
    "loop": false,
    "fly": true,
+   "flyKind": "attack",
    "ground": "none"
   },
   "hit": {
@@ -82,11 +71,20 @@
    "hover": 0.45
   }
  },
+ "flyPose": {
+  "idle": 4,
+  "aim": 6,
+  "walk": 12,
+  "run": 16,
+  "attack": 6,
+  "trail": 4,
+  "knee": [
+   12,
+   22
+  ],
+  "point": 55,
+  "dangle": 3
+ },
  "skirt": 1.0,
- "hover": 0.45,
- "legBend": [
-  10,
-  25,
-  10
- ]
+ "hover": 0.45
 }

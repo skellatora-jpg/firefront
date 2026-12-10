@@ -203,7 +203,7 @@ normal = normalize((viewMatrix*vec4(wn,0.)).xyz);`);
     for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(this.VH - 1, Math.ceil(cy + r)); y++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(this.VW - 1, Math.ceil(cx + r)); x++) {
       const d = Math.hypot(x - cx, y - cy) / r; if (d > 1) continue; const dz = -depth * (1 - d * d) + (d > 0.7 ? depth * 0.35 * (1 - Math.abs(d - 0.85) / 0.15) : 0); const i = y * this.VW + x; const nd = clamp(this.dent[i] + dz, -0.8, 0.3); const df = nd - this.dent[i]; pos[i * 3 + 1] += df; this.hgt[i] += df; this.dent[i] = nd;
     }
-    this.geo.attributes.position.needsUpdate = true; this.normalsDirty = true; this.scorch(px, py, rpx * 1.3);
+    this.geo.attributes.position.needsUpdate = true; this.normalsDirty = true; this.scorch(px, py, rpx * 1.3); if (this.onCrater) this.onCrater(px, py, rpx);
   }
   refresh(first) {
     this.computeCells(); this.updateHeights(); this.paintSplat(); this.buildStatics(); this.buildWater();

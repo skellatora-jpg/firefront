@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { decorFiles } from './decor.js';
 
 export const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 // view-facing rim light on unit materials so units read against dark terrain; strength set per map theme
@@ -37,6 +38,7 @@ export class Assets {
     for (const k in this.man.structs) { const f = k.split('_')[1]; if (!f || facs.has(f)) files.add(this.man.structs[k].file); }
     for (const k in (this.man.kit || {})) if (this.man.kit[k].file) files.add(this.man.kit[k].file);
     for (const f of ['debris.glb', 'supply.glb', 'flag.glb']) if (this.man.misc && this.man.misc[f]) files.add(f);
+    for (const f of decorFiles(g.map, this.man)) files.add(f);
     const list = [...files]; let n = 0; return Promise.all(list.map(f => this.load(f).then(() => { n++; if (onProgress) onProgress(n / list.length); }))).then(() => true);
   }
 }

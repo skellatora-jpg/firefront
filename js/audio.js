@@ -161,7 +161,8 @@ const Audio = (() => {
       mvNext.set(sq, now + M[0] * U.rand(0.85, 1.2)); play('mv_' + k, L.x, L.y, M[1] * Math.min(1, 0.45 + mv * 0.1));
     }
   }
-  // ---------- Music: layered generative score (bass + pad + motif + arp + drums), one style per faction ----------
+  // ---------- Music: streamed per-faction score (assets/music/*.ogg, made with ACE-Step 1.5) with a layered
+  // generative fallback (bass + pad + motif + arp + drums) used when a track can't be fetched or decoded ----------
   const Music = (() => {
     const SC = { minor: [0, 2, 3, 5, 7, 8, 10], phryg: [0, 1, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], harm: [0, 2, 3, 5, 7, 8, 11], whole: [0, 2, 4, 6, 8, 10], penta: [0, 2, 4, 7, 9], mpenta: [0, 3, 5, 7, 10], lydian: [0, 2, 4, 6, 7, 9, 11], mixo: [0, 2, 4, 5, 7, 9, 10] };
     // voice presets: w = osc types, det = detune cents spread, cut/cut2 = filter sweep, a = attack, pad = sustained envelope, vib = [rate, cents]
@@ -239,16 +240,16 @@ const Audio = (() => {
     let S = null, timer = null, step = 0, nextT = 0, intensity = 0.2, floor = 0, bus = null, tone = null, want = null, bassPrev = 0, altI = 0;
     const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
     function deg(d) { const sc = SC[S.scale] || SC.minor, n = sc.length; return S.root + sc[((d % n) + n) % n] + 12 * Math.floor(d / n); }
-    function start(m) {
-      want = m; if (!ctx || !m) return; stop();
+    // procedural fallback score
+    function pStart(m) {
+      if (!ctx || !m) return; pStop();
       const st = STY[m.style] || STY[m.key] || STY.human; S = Object.assign({}, st); if (m.root) S.root = m.root; if (m.scale && SC[m.scale]) S.scale = m.scale; if (m.bpm) S.bpm = m.bpm;
       step = 0; floor = 0; nextT = T() + 0.15;
       bus = ctx.createGain(); bus.gain.setValueAtTime(0.0001, T()); bus.gain.linearRampToValueAtTime(1, T() + 2.5); bus.connect(musG);
       tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 2200; tone.connect(bus);
       timer = setInterval(tick, 50);
     }
-    function stop() { if (timer) clearInterval(timer); timer = null; if (bus) { const b = bus; try { b.gain.cancelScheduledValues(T()); b.gain.setValueAtTime(b.gain.value, T()); b.gain.linearRampToValueAtTime(0.0001, T() + 1.2); } catch (e) { } setTimeout(() => { try { b.disconnect(); } catch (e) { } }, 1500); } bus = tone = null; S = null; }
-    function resume() { if (want && !timer) start(want); }
+    function pStop() { if (timer) clearInterval(timer); timer = null; if (bus) { const b = bus; try { b.gain.cancelScheduledValues(T()); b.gain.setValueAtTime(b.gain.value, T()); b.gain.linearRampToValueAtTime(0.0001, T() + 1.2); } catch (e) { } setTimeout(() => { try { b.disconnect(); } catch (e) { } }, 1500); } bus = tone = null; S = null; }
     // one synth note into the music bus
     function vn(t, f, dur, vol, o) {
       const g = ctx.createGain(), a = Math.min(o.a || 0.006, dur * 0.5), end = t + dur;
@@ -309,15 +310,70 @@ const Audio = (() => {
         step++; nextT += sp;
       }
     }
-    function setIntensity(v) { intensity = U.lerp(intensity, U.clamp(v, 0, 1), 0.08); }
-    function cue(c) { if (c === 'boss' || c === 'battle') floor = c === 'boss' ? 0.85 : 0.6; else if (c === 'calm') floor = 0; else if (c === 'victory' || c === 'defeat') stinger(c === 'victory'); }
+    // ---- streamed tracks ----
+    // One looping AudioBufferSource per track -> its own fade gain -> shared lowpass (opens with intensity) -> level gain -> music bus.
+    const DIR = 'assets/music/', KEEP = new Set(['menu', 'victory', 'defeat']);
+    const cache = new Map(); // name -> Promise<AudioBuffer|null>
+    let lp = null, lvl = null, cur = null, token = 0, shaped = -1;
+    function trackName(m) { return m.track || (STY[m.style] ? m.style : m.key) || 'human'; }
+    function load(name) {
+      if (!ctx) return Promise.resolve(null);
+      if (!cache.has(name)) cache.set(name, fetch(DIR + name + '.ogg').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(ab => new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }))
+        .catch(e => { console.warn('[music] ' + name + ' unavailable, using generative fallback', e && e.message || e); return null; }));
+      return cache.get(name);
+    }
+    function chain() {
+      if (lp) return; lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = 18000;
+      lvl = ctx.createGain(); lvl.gain.value = 1; lp.connect(lvl); lvl.connect(musG);
+    }
+    // intensity -> brightness + level: calm moments are darker and a little quieter, big fights open fully
+    function shape(force) {
+      if (!lp) return; const I = cur && cur.fixed !== undefined ? cur.fixed : Math.max(intensity, floor);
+      if (!force && Math.abs(I - shaped) < 0.01) return; shaped = I;
+      try { lp.frequency.setTargetAtTime(1100 * Math.pow(17, I), T(), 0.6); lvl.gain.setTargetAtTime(0.72 + 0.28 * I, T(), 0.6); } catch (e) { }
+    }
+    function fadeOut(c, sec) {
+      if (!c) return; try { c.g.gain.cancelScheduledValues(T()); c.g.gain.setValueAtTime(c.g.gain.value, T()); c.g.gain.linearRampToValueAtTime(0.0001, T() + sec); c.src.stop(T() + sec + 0.05); } catch (e) { }
+      setTimeout(() => { try { c.g.disconnect(); } catch (e) { } }, sec * 1000 + 300);
+    }
+    function sStop(sec = 1.2) { const c = cur; cur = null; fadeOut(c, sec); }
+    function playLoop(name, buf, m) {
+      chain(); const fade = cur || timer ? 3 : 2.5; sStop(fade); pStop();
+      const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; src.loop = true;
+      g.gain.setValueAtTime(0.0001, T()); g.gain.linearRampToValueAtTime(1, T() + fade); src.connect(g); g.connect(lp); src.start(T() + 0.05);
+      cur = { name, src, g, fixed: m.style === 'menu' || m.fixedI !== undefined ? (m.fixedI !== undefined ? m.fixedI : 1) : undefined };
+      for (const k of cache.keys()) if (k !== name && !KEEP.has(k)) cache.delete(k); // keep decoded memory bounded
+      shape(true);
+    }
+    function playOnce(buf) {
+      const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; g.gain.value = 1; src.connect(g); g.connect(musG); src.start(T() + 0.05);
+      src.onended = () => { try { g.disconnect(); } catch (e) { } };
+    }
+    function start(m) {
+      want = m; if (!ctx || !m) return; const name = trackName(m), my = ++token;
+      if (cur && cur.name === name) return;
+      load(name).then(buf => {
+        if (my !== token || want !== m) return;
+        if (buf) playLoop(name, buf, m); else { sStop(1.5); pStart(m); }
+        if (name !== 'menu') { load('victory'); load('defeat'); }
+      });
+    }
+    function stop() { token++; sStop(1.2); pStop(); }
+    function resume() { if (want && !timer && !cur) start(want); }
+    function setIntensity(v) { intensity = U.lerp(intensity, U.clamp(v, 0, 1), 0.08); shape(); }
+    function cue(c) { if (c === 'boss' || c === 'battle') floor = c === 'boss' ? 0.85 : 0.6; else if (c === 'calm') floor = 0; else if (c === 'victory' || c === 'defeat') stinger(c === 'victory'); shape(); }
     // short end-of-battle fanfare / lament
     function stinger(win) {
+      if (!ctx) return; const name = win ? 'victory' : 'defeat';
+      load(name).then(buf => { if (buf) playOnce(buf); else pStinger(win); });
+    }
+    function pStinger(win) {
       if (!ctx) return; const t = T() + 0.1, g = ctx.createGain(); g.gain.value = 1; g.connect(musG); const r = 57, seq = win ? [0, 4, 7, 12] : [0, 3, 6, -1];
       seq.forEach((n, i) => { const o = ctx.createOscillator(), e = ctx.createGain(), fl = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = mtof(r + n); fl.type = 'lowpass'; fl.frequency.value = 1600; e.gain.setValueAtTime(0.0001, t + i * 0.22); e.gain.linearRampToValueAtTime(0.06, t + i * 0.22 + 0.05); e.gain.linearRampToValueAtTime(0.0001, t + 2.6); o.connect(fl); fl.connect(e); e.connect(g); o.start(t + i * 0.22); o.stop(t + 2.7); });
       osc('sine', 90, 40, 0.8, 0.4, g, t);
     }
-    return { start, stop, resume, setIntensity, cue, stinger, styles: STY, get playing() { return !!timer; } };
+    return { start, stop, resume, setIntensity, cue, stinger, styles: STY, get playing() { return !!timer || !!cur; }, get track() { return cur ? cur.name : timer ? 'procedural' : null; } };
   })();
   // ---------- Voice ----------
   const Voice = (() => {
@@ -335,11 +391,34 @@ const Audio = (() => {
       if (pref === 'm' && mal.length) return mal[0];
       return pool[0];
     }
+    // pre-rendered voice files (Kokoro TTS, see js/vo_manifest.js); browser speech is only the fallback
+    const bufs = {}, VODIR = 'assets/vo/';
+    function voFile(text, vc) { const M = window.VO_MANIFEST; return M && vc && vc.key ? M[vc.key + '|' + text] || null : null; }
+    function voLoad(f) { if (!bufs[f]) bufs[f] = fetch(VODIR + f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej))).catch(() => null); return bufs[f]; }
+    let vsrc = null;
+    function playFile(f, prio, onStart, fin, tok) {
+      voLoad(f).then(buf => { if (!buf || curTok !== tok) { if (!buf) fin(true); return; } const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = settings.voiceVol * 1.25; s.connect(g); g.connect(master); vsrc = s;
+        if (prio >= 1 && musG) { const t = ctx.currentTime; musG.gain.cancelScheduledValues(t); musG.gain.setTargetAtTime(settings.music * 0.45, t, 0.08); musG.gain.setTargetAtTime(settings.music, t + buf.duration, 0.4); }
+        s.onended = () => { if (vsrc === s) vsrc = null; fin(); }; onStart && onStart(); s.start(); });
+    }
+    let curTok = null;
     // speak(text, voiceCfg, cbStart, cbEnd, priority)
     function say(text, vc, onStart, onEnd, prio = 1) {
+      const vf = ctx && settings.voice ? voFile(text, vc) : null;
+      if (vf) {
+        if (speaking && prio <= (cur ? cur.prio : 0)) { if (queue.length < 2) queue.push([text, vc, onStart, onEnd, prio]); return; }
+        if (speaking) { stopCur(); if (cur && cur.onEnd) cur.onEnd(); }
+        const tok = cur = curTok = { prio, onEnd }; speaking = true; let ended = false;
+        const fin = (failed) => { if (ended) return; ended = true; if (cur === tok) { speaking = false; cur = null; } if (failed && synth) { say2(text, vc, onStart, onEnd, prio); return; } onEnd && onEnd(); const n = queue.shift(); if (n) setTimeout(() => say(...n), 200); };
+        setTimeout(() => fin(), 9000); playFile(vf, prio, onStart, fin, tok); return;
+      }
+      say2(text, vc, onStart, onEnd, prio);
+    }
+    function stopCur() { if (vsrc) { try { vsrc.onended = null; vsrc.stop(); } catch (e) { } vsrc = null; } try { synth && synth.cancel(); } catch (e) { } }
+    function say2(text, vc, onStart, onEnd, prio = 1) {
       if (!settings.voice || !synth) { onStart && onStart(); setTimeout(() => onEnd && onEnd(), 900 + text.length * 55); return; }
       if (speaking && prio <= (cur ? cur.prio : 0)) { if (queue.length < 2) queue.push([text, vc, onStart, onEnd, prio]); return; }
-      if (speaking) { try { synth.cancel(); } catch (e) { } if (cur && cur.onEnd) cur.onEnd(); }
+      if (speaking) { stopCur(); if (cur && cur.onEnd) cur.onEnd(); }
       const u = new SpeechSynthesisUtterance(text);
       const v = pickVoice(vc.g); if (v) u.voice = v;
       u.pitch = vc.pitch; u.rate = vc.rate; u.volume = settings.voiceVol * settings.master;
@@ -350,9 +429,10 @@ const Audio = (() => {
       try { synth.speak(u); } catch (e) { fin(); }
     }
     // unit bark: low priority, never queued; dropped if anything is already speaking
-    function bark(text, vc) { if (!settings.voice || !synth || speaking) return false; say(text, vc, null, null, 0.5); return true; }
-    function cancel() { queue = []; try { synth && synth.cancel(); } catch (e) { } speaking = false; cur = null; }
-    return { say, bark, cancel, get busy() { return speaking; } };
+    function bark(text, vc) { if (!settings.voice || speaking || (!synth && !voFile(text, vc))) return false; say(text, vc, null, null, 0.5); return true; }
+    function cancel() { queue = []; stopCur(); speaking = false; cur = null; }
+    function preload(keys) { if (!ctx || !window.VO_MANIFEST) return; const M = window.VO_MANIFEST; for (const k in M) if (keys.some(p => k.startsWith(p + '|'))) voLoad(M[k]); }
+    return { say, bark, cancel, preload, get busy() { return speaking; } };
   })();
   return { init, play, setListener, ambient, moveKind, has: n => !!R[n], settings, save, Music, Voice, get ready() { return !!ctx; } };
 })();

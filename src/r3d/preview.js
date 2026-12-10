@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { norm } from './assets.js';
+import { ROTOR_MODE } from './unitviews.js';
 const _v = new THREE.Vector3(), _b = new THREE.Box3();
 // Small independent 3D view of one unit model: 'bust' portraits and 'full' codex turntable.
 export class ModelViewer {
@@ -30,7 +31,7 @@ export class ModelViewer {
   }
   talk(sec = 2.5, mood = 0) { this.talkT = sec; this.mood = mood; }
   frame(dt) {
-    if (this.disposed) return; this.t += dt; if (this.mixer) this.mixer.update(dt); for (const r of this.rotors || []) r.rotation.y += dt * 30;
+    if (this.disposed) return; this.t += dt; if (this.mixer) this.mixer.update(dt); { const rm = ROTOR_MODE[this.key]; for (const r of this.rotors || []) { if (rm) { if (r.userData.q0 === undefined) r.userData.q0 = r.quaternion.clone(); r.quaternion.copy(r.userData.q0); if (rm === 'sway') r.rotateY(Math.sin(this.t * 0.9) * 0.35); else r.rotateX(Math.sin(this.t * 1.5) * 0.08); } else r.rotation.y += dt * 30; } }
     if (this.mode === 'full') { if (!this.drag) this.yaw += dt * this.spin; this.pivot.rotation.y = this.yaw; }
     else { let y = Math.sin(this.t * 0.5) * 0.12; if (this.talkT > 0) { this.talkT -= dt; y += Math.sin(this.t * 9) * 0.035; this.pivot.position.y = Math.abs(Math.sin(this.t * 11)) * 0.008; this.key1.intensity = 3.2 + Math.sin(this.t * 14) * 0.5; } else { this.pivot.position.y = 0; this.key1.intensity = 3.2; } this.pivot.rotation.y = y; }
     this.renderer.render(this.scene, this.camera);

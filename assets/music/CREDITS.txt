@@ -1,0 +1,26 @@
+FireFront music credits
+=======================
+
+All tracks in this folder were generated with ACE-Step 1.5 (https://github.com/ACE-Step/ACE-Step-1.5),
+an open-source music generation model by the ACE-Step project, released under the MIT License
+(Copyright (c) 2026 ACEStep). Model weights: https://huggingface.co/ACE-Step/Ace-Step1.5 (license: MIT).
+Text encoder bundled with the model: Qwen3-Embedding-0.6B (Apache-2.0).
+
+Settings: DiT checkpoint acestep-v15-turbo, 8 inference steps, no language model (DiT-only, thinking off),
+CPU inference in bfloat16, text2music task, lyrics '[Instrumental]', 4/4 time.
+Post-processing (ffmpeg/numpy): trimmed to a whole number of bars, 2.5 s equal-power loop crossfade
+(stingers: trimmed + fade-out), two-pass loudness normalisation to -16 LUFS / -1.5 dBTP, Ogg Vorbis ~100 kbps.
+
+Prompts (caption | bpm | key | requested length | seed):
+
+menu.ogg: "instrumental, epic cinematic grimdark orchestral main theme, slow powerful build, deep brass, war drums, gothic cathedral choir pads, pipe organ, solemn and heroic, dark sci-fi, steady tempo, no vocals" | 70 bpm | A minor | 96 s | seed 42
+human.ogg: "instrumental, imperial grimdark battle march, dark orchestral, heavy brass fanfare, pounding war drums, snare rolls, gothic choir pads, pipe organ, militant and relentless, steady tempo, cinematic, no vocals" | 84 bpm | A minor | 100 s | seed 42
+elf.ogg: "instrumental, ethereal elven battle music, soaring strings, harp arpeggios, haunting flute melody, elegant but tense, frame drums, dark fantasy cinematic, steady tempo, no vocals" | 96 bpm | D minor | 92 s | seed 42
+slime.ogg: "instrumental, ominous organic dark electronic battle music, bubbling squelchy synths, weird alien percussion, gurgling bass, ominous low brass stabs, eerie, steady groove, cinematic, no vocals" | 96 bpm | D minor | 92 s | seed 42
+demon.ogg: "instrumental, infernal dark battle music, heavy distorted cellos, pounding taiko drums, industrial metal percussion, dark choir pads, hellish brass, aggressive, steady tempo, cinematic, no vocals" | 92 bpm | E minor | 92 s | seed 42
+reptile.ogg: "instrumental, tribal jungle battle music, aztec ritual war drums, bone flutes, jungle hand percussion, deep ritual horns, primal and driving, steady tempo, cinematic, no vocals" | 100 bpm | G minor | 92 s | seed 42
+goblin.ogg: "instrumental, rowdy chaotic orc war music, punk metal energy, distorted guitars, blaring brass, junkyard metal percussion, pounding drums, savage and fun, steady fast tempo, no vocals" | 140 bpm | B minor | 92 s | seed 42
+spirit.ogg: "instrumental, funereal necropolis battle music, tolling funeral bells, low male choir drone, cold tremolo strings, slow heavy drums, dread and ghostly, dark ambient orchestral, steady tempo, no vocals" | 66 bpm | F# minor | 92 s | seed 42
+alien.ogg: "instrumental, cold sci-fi battle music, pulsing analog synth bass, cold electronic arpeggios, cinematic hybrid orchestral, big percussion, tense and mechanical, steady tempo, no vocals" | 120 bpm | C minor | 92 s | seed 42
+victory.ogg: "instrumental, short triumphant victory fanfare, heroic brass, timpani, cymbal crash, orchestral, glorious ending, no vocals" | 90 bpm | C major | 12 s | seed 123
+defeat.ogg: "instrumental, short somber lament, slow mournful strings, low horn, funeral drum, tragic orchestral ending, no vocals" | 60 bpm | A minor | 14 s | seed 123

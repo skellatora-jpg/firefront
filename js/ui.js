@@ -47,7 +47,8 @@ const UI = {
   show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); document.body.classList.toggle('menu', !!id && id !== ''); },
   click() { try { Audio.play('click'); } catch (e) { } },
   buildMenus() {
-    $('#btn-campaign').onclick = () => { this.click(); this.buildCampaign(); this.show('scr-campaign'); };
+    $('#btn-campaign').onclick = () => { this.click(); const go = () => { this.buildCampaign(); this.show('scr-campaign'); }; if (typeof Cutscene !== 'undefined' && !Cutscene.seen('intro')) Cutscene.play('intro').then(go, go); else go(); };
+    if ($('#btn-intro')) $('#btn-intro').onclick = () => { this.click(); if (typeof Cutscene !== 'undefined') Cutscene.play('intro'); };
     $('#btn-skirmish').onclick = () => { this.click(); this.buildSkirmish(); this.show('scr-skirmish'); };
     $('#btn-codex').onclick = () => { this.click(); this.buildCodex(); this.show('scr-codex'); };
     $('#btn-settings').onclick = () => { this.click(); this.buildSettings('scr-main'); this.show('scr-settings'); };
@@ -95,7 +96,11 @@ const UI = {
     const m = CAMPAIGN[i]; const brief = Array.isArray(m.brief) ? m.brief : [m.brief || '']; const objs = m.objectives || (m.obj ? [{ text: m.obj }] : []);
     $('#cp-brief').innerHTML = `<h2>${m.title}</h2>${brief.map(p => `<p>${p}</p>`).join('')}<h3>Objectives</h3>${objs.map(o => `<div class="ob${o.optional ? ' opt' : ''}">${o.optional ? 'Optional: ' : ''}${o.text}</div>`).join('')}${m.rewardText ? `<p><b>Reward:</b> ${m.rewardText}</p>` : ''}<div class="seg" style="margin-top:12px"><button class="big" id="cp-go">Deploy</button></div>`;
     if (m.speech && this.settings.voice) { try { Voice.cancel(); Voice.say(Array.isArray(m.speech) ? m.speech[0] : m.speech, FACTIONS.human.leader.voice); } catch (e) { } }
-    $('#cp-go').onclick = () => { this.click(); try { Voice.cancel(); } catch (e) { } this.startGame({ map: m.map, mission: m, sides: [{ faction: 'human', ai: false }, { faction: m.enemy, ai: true, diff: m.diff || 'normal' }] }); };
+    const deploy = () => this.startGame({ map: m.map, mission: m, sides: [{ faction: 'human', ai: false }, { faction: m.enemy, ai: true, diff: m.diff || 'normal' }] });
+    const CS = typeof Cutscene !== 'undefined' ? Cutscene : null;
+    $('#cp-go').onclick = () => { this.click(); try { Voice.cancel(); } catch (e) { } if (CS && CS.has(m.id) && !CS.seen(m.id)) CS.play(m.id, { title: m.title }).then(deploy, deploy); else deploy(); };
+    if (CS && CS.has(m.id)) { const seg = $('#cp-go').parentNode; const b = el('button', 'brief-cs', '&#9654; Cutscene'); b.onclick = () => { this.click(); try { Voice.cancel(); } catch (e) { } CS.play(m.id, { title: m.title }); }; seg.appendChild(b);
+      if (m.rewards && m.rewards.ending && CS.seen('ending')) { const e2 = el('button', 'brief-cs', '&#9654; Epilogue'); e2.onclick = () => { this.click(); CS.play('ending'); }; seg.appendChild(e2); } }
   },
   buildCodex(fac) {
     fac = fac || this.cxFac || 'human'; this.cxFac = fac; const F = FACTIONS[fac]; const tabs = $('#cx-tabs'); tabs.innerHTML = '';
@@ -135,9 +140,9 @@ const UI = {
       let g; try { g = new Game(opt, null, this); } catch (e) { console.error(e); this.loading = false; $('#loading').classList.remove('on'); this.toast('Could not start the battle: ' + e.message, 'bad'); this.show('scr-main'); return; }
       this.game = g; window.G = g; R3D.setGame(g); this.lane = -1; this.stance = 'assault'; this.powerArm = -1; g.selected = null;
       R3D.assets.preloadGame(g, p => { $('#ld-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
-        this.loading = false; $('#loading').classList.remove('on'); $('#hud').classList.add('on'); document.body.classList.remove('menu'); $('#end').classList.remove('on'); this.buildHUD();
+        try { const fs = g.sides.map(S => S.faction); Audio.Voice.preload(fs.flatMap(f => ['leader_' + f].concat(Object.keys(VOICELINES).filter(k => k.startsWith(f + '_'))))); } catch (e) { } this.loading = false; $('#loading').classList.remove('on'); $('#hud').classList.add('on'); document.body.classList.remove('menu'); $('#end').classList.remove('on'); this.buildHUD();
         const h = g.hq[opt.aivai ? 0 : 0]; R3D.cam.dist = 44; R3D.cam.pitch = 0.9; R3D.cam.yaw = 0; R3D.camFocus(h.x + 380, h.y, true);
-        try { Audio.Music.start(FACTIONS[g.sides[opt.aivai ? 0 : 1].faction].music); } catch (e) { }
+        try { Audio.Music.start(FACTIONS[g.sides[0].faction].music); } catch (e) { }
         setTimeout(() => { this.react(0, 'start'); if (opt.aivai) setTimeout(() => this.react(1, 'start'), 4000); }, 700);
         this.toast(opt.aivai ? 'AI vs AI. The camera follows the fighting (C toggles). Double-click any soldier to possess them.' : 'Pick a lane and stance, then deploy squads from the cards below. Double-click a soldier to possess them.');
       });
@@ -151,7 +156,9 @@ const UI = {
     const stats = [0, 1].map(i => { const S = g.sides[i], F = FACTIONS[S.faction]; return `<div class="stat" style="--fc:${F.color}">${EMBLEMS.img(S.faction, 'semb')}<h3>${F.name}</h3><p>Kills <b>${S.kills}</b></p><p>Losses <b>${S.losses}</b></p><p>Requisition spent <b>${Math.round(S.spent)}</b></p><p>Resolve left <b>${Math.max(0, Math.round(S.tickets))}</b></p></div>`; }).join('');
     const idx = g.mission ? (g.mission.index ?? CAMPAIGN.indexOf(g.mission)) : -1; const rw = g.mission && win && typeof CampaignState !== 'undefined' && CampaignState.rewardsFor ? CampaignState.rewardsFor(g.mission.id) : null;
     $('#end').innerHTML = `<div class="endbox"><h1 class="${win === false ? 'def' : 'vic'}">${win === null ? W.short + ' win' : win ? 'Victory' : 'Defeat'}</h1><p>${g.overReason || ''} · ${U.fmtTime(g.time)}</p>${g.mission && win ? `<p class="epi">${g.mission.epilogue || (idx + 1 < CAMPAIGN.length ? 'The next chapter of the Ashguard Chronicle is unlocked.' : 'The Breach is sealed. Kharon\'s Reach endures, and the 77th will be remembered.')}</p>` : ''}${rw && rw.text ? `<p class="epi">Reward: ${rw.text}</p>` : ''}<div class="stats">${stats}</div><div class="row">${g.mission && win && idx + 1 < CAMPAIGN.length ? '<button id="end-next" class="big">Next chapter</button>' : ''}<button id="end-again">${g.mission && !win ? 'Retry' : 'Play again'}</button><button id="end-menu">Main menu</button></div></div>`;
-    setTimeout(() => $('#end').classList.add('on'), 2200);
+    const fin = g.mission && win && g.mission.rewards && g.mission.rewards.ending && typeof Cutscene !== 'undefined' && Cutscene.has('ending');
+    if (fin) setTimeout(() => { if (this.game !== g) return; Cutscene.play('ending').then(() => $('#end').classList.add('on'), () => $('#end').classList.add('on')); }, 2600);
+    else setTimeout(() => $('#end').classList.add('on'), 2200);
     $('#end-again').onclick = () => { const o = g.opt; this.startGame({ map: o.map, sides: o.sides, aivai: o.aivai, tickets: o.tickets, mission: o.mission }); };
     if ($('#end-next')) $('#end-next').onclick = () => { this.quit(); this.buildCampaign(); this.show('scr-campaign'); };
     $('#end-menu').onclick = () => this.quit();

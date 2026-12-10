@@ -66,9 +66,9 @@ def clips(style, atk=None, fly=False):
          'aim': {'src': 'combatidle'} if atk != 'bow' else {'src': 'bow', 'range': [2, 18], 'pingpong': 2.0, 'yaw': -90}, 'attack': A}
     if fly:   # airborne: no stepping, legs trail, body leans into flight
         for k in ('idle', 'walk', 'run', 'aim'):
-            c[k] = {'src': 'combatidle' if k != 'idle' else 'idle', 'fly': True, 'posture': [-8 if k in ('walk', 'run') else 4, -2], 'ground': 'none'}
+            c[k] = {'src': 'combatidle' if k != 'idle' else 'idle', 'fly': True, 'flyKind': k, 'ground': 'none'}
             if k == 'run': c[k]['flap'] = [42, 3.2, 12]
-        c['attack'] = dict(A, fly=True, ground='none')
+        c['attack'] = dict(A, fly=True, flyKind='attack', ground='none')
     c.update(deaths())
     return c
 U = {}
@@ -81,7 +81,7 @@ unit('elf_wraithd', 1.94, [wp('sabre', 0.85, hold='sword'), wp('sabre', 0.85, bo
 unit('elf_sentinel', 5.65, [wp('plasmacannon', 2.35)], 'rifle2h', gunBack=0.15, istyle='armgun', kind='walker')
 unit('elf_starseer', 2.13, [wp('elfstaff', 1.9, hold='staff')], atk='cast', skirt=1.0, istyle='staff', gait=dict(walk='stylish'))
 # ---------------- demons ----------------
-unit('demon_imp', 1.18, [], atk='cast', fly=True, hover=1.5, wings=dict(back=0.085, below=0.15), flap=[34, 2.6, 18], legBend=[25, 55, 20], muzzleHand='R', istyle='cast', kind='hum')
+unit('demon_imp', 1.18, [], atk='cast', fly=True, hover=1.5, wings=dict(back=0.085, below=0.15), flap=[34, 2.6, 18], muzzleHand='R', istyle='cast', kind='hum', flyPose={'idle': 2, 'aim': 4, 'walk': 10, 'run': 16, 'attack': 4, 'trail': 14})
 unit('demon_succubus', 1.9, [wp('dagger', 0.55, hold='sword')], atk='combo', istyle='melee', gait=dict(walk='stylish', run='run2'))
 unit('demon_pyrefiend', 2.0, [], atk='cast', muzzleHand='R', istyle='cast', gait=dict(walk='monster'))
 unit('demon_brute', 2.62, [wp('cleaver', 1.6, hold='sword')], atk='hammer', posture=[8, -2], istyle='melee', gait=dict(walk='monster'))
@@ -93,7 +93,7 @@ unit('reptile_raptor', 1.93, [wp('macuahuitl', 0.9, hold='sword'), wp('macuahuit
 unit('reptile_basilisk', 1.84, [], atk='throw', muzzleHand='R', istyle='throw', gait=dict(walk='crouch', run='run2'))
 unit('reptile_sunpriest', 2.23, [wp('sunstaff', 2.0, hold='staff')], atk='cast', skirt=0.8, istyle='staff')
 unit('reptile_thunderhorn', 4.4, [wp('rokkit', 2.9)], 'shoulder', contact=-0.1, sx=0.09, sz=0.02, istyle='shoulder')
-unit('reptile_drake', 1.87, [wp('spear', 2.2, hold='staff')], atk='melee', fly=True, hover=2.6, wings=dict(back=0.165, minx=0.09, below=0.6), flap=[30, 1.8, 15], legBend=[20, 50, 15], istyle='spear')
+unit('reptile_drake', 1.87, [wp('spear', 2.2, hold='staff')], atk='melee', fly=True, hover=2.6, wings=dict(back=0.165, minx=0.09, below=0.6), flap=[30, 1.8, 15], istyle='spear', flyPose={'idle': 2, 'aim': 4, 'walk': 10, 'run': 16, 'attack': 4, 'trail': 14})
 # ---------------- goblins ----------------
 unit('goblin_grot', 1.25, [wp('scrappistol', 0.36)], 'pistol', istyle='pistol', gait=dict(walk='sneaky', run='runfast7'))
 unit('goblin_boomstick', 1.61, [wp('shotgun', 0.95)], 'rifle2h', gunBack=0.12, istyle='rifle', gait=dict(walk='crouch', run='runfast7'))
@@ -109,15 +109,15 @@ unit('alien_adept', 1.72, [], atk='cast', muzzleHand='R', istyle='cast', rig='ri
 unit('alien_overseer', 2.33, [wp('ringstaff', 1.8, hold='staff')], atk='cast', skirt=1.0, istyle='staff', gait=dict(walk='stylish'))
 # ---------------- spirits ----------------
 unit('spirit_revenant', 2.02, [wp('ghostsword', 1.1, hold='sword'), wp('kiteshield', 0.8, bone='Weapon2', hand='L', hold='shield')], atk='melee', istyle='melee', kind='spirit', gait=dict(walk='monster'))
-unit('spirit_reaper', 2.2, [wp('scythe', 2.3, hold='staff')], atk='reap', hover=0.45, skirt=1.0, fly=True, legBend=[10, 25, 10], istyle='two', kind='spirit')
-unit('spirit_banshee', 1.84, [], atk='cast', fly=True, hover=1.0, skirt=1.0, legBend=[12, 30, 30], muzzleHand='R', istyle='cast', kind='spirit')
+unit('spirit_reaper', 2.2, [wp('scythe', 2.3, hold='staff')], atk='reap', hover=0.45, skirt=1.0, fly=True, istyle='two', kind='spirit', flyPose={'idle': 4, 'aim': 6, 'walk': 12, 'run': 16, 'attack': 6, 'trail': 4, 'knee': [12, 22], 'point': 55, 'dangle': 3})
+unit('spirit_banshee', 1.84, [], atk='cast', fly=True, hover=1.0, skirt=1.0, muzzleHand='R', istyle='cast', kind='spirit', flyPose={'idle': 4, 'aim': 6, 'walk': 12, 'run': 16, 'attack': 6, 'trail': 4, 'knee': [12, 22], 'point': 55, 'dangle': 3})
 unit('spirit_hollow', 6.9, [wp('ghostsword', 3.6, hold='sword')], atk='hammer', posture=[6, -2], istyle='melee', kind='spirit')
-unit('spirit_lantern', 1.95, [wp('lanternpole', 2.0, hold='staff')], atk='cast', fly=True, hover=0.35, skirt=1.0, legBend=[10, 25, 15], istyle='lantern', kind='spirit')
+unit('spirit_lantern', 1.95, [wp('lanternpole', 2.0, hold='staff')], atk='cast', fly=True, hover=0.35, skirt=1.0, istyle='lantern', kind='spirit', flyPose={'idle': 4, 'aim': 6, 'walk': 12, 'run': 16, 'attack': 6, 'trail': 4, 'knee': [12, 22], 'point': 55, 'dangle': 3})
 # ---------------- humans (bodies from the earlier human pass) ----------------
 unit('human_grenadier', 1.84, [], atk='throw', muzzleHand='R', istyle='throw', rig='guard_rig')
 
 BUILD_KEYS = ('tail', 'wings', 'muzzleHand', 'rigid')
-RT_KEYS = ('armflap', 'gunBack', 'skirt', 'posture', 'hover', 'flap', 'legBend', 'contact', 'sx', 'sz', 'tailAmp')
+RT_KEYS = ('flyPose', 'armflap', 'gunBack', 'skirt', 'posture', 'hover', 'flap', 'legBend', 'contact', 'sx', 'sz', 'tailAmp')
 def write(key):
     u = U[key]; kw = u['kw']
     b = dict(rig=f"{R}/dl/{kw.get('rig', 'rig_' + key)}.glb", out=f'{R}/b/{key}.blend', height=u['h'], weapons=u['weapons'])

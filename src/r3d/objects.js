@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { PX, hash2, lerp, clamp } from './util.js';
 import { norm } from './assets.js';
+import { Decor } from './decor.js';
 const SIDE_COL = [0x4aa8ff, 0xff5a4a, 0xc8c8a0]; const _o = new THREE.Object3D(), _m = new THREE.Matrix4(), _c = new THREE.Color();
 
 export class WorldObjects {
-  constructor(R, g) { this.R = R; this.g = g; this.group = new THREE.Group(); R.scene.add(this.group); this.propInst = null; this.structs = new Map(); this.flags = []; this.pick = new Map(); this.flagU = { uT: { value: 0 } }; this.buildFlags(); this.t = 0; }
-  dispose() { this.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); }
+  constructor(R, g) { this.R = R; this.g = g; this.group = new THREE.Group(); R.scene.add(this.group); this.propInst = null; this.structs = new Map(); this.flags = []; this.pick = new Map(); this.flagU = { uT: { value: 0 } }; this.buildFlags(); this.t = 0; this.decor = new Decor(R, g, this.group); }
+  dispose() { this.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); if (this.decor) this.decor.dispose(); }
   // ---------- props (instanced per model mesh) ----------
   buildProps() {
     const A = this.R.assets, g = this.g, T = this.R.terrain; const byFile = new Map(); let missing = false;
@@ -51,7 +52,7 @@ export class WorldObjects {
     }
   }
   update(dt) {
-    this.t += dt; this.flagU.uT.value = this.t; const g = this.g, T = this.R.terrain, A = this.R.assets;
+    this.t += dt; this.flagU.uT.value = this.t; const g = this.g, T = this.R.terrain, A = this.R.assets; this.decor.update(dt);
     if (!this.propInst) { this._pt = (this._pt || 0) - dt; if (this._pt <= 0) { this._pt = 0.5; this.buildProps(); } } else this.placeProps(false);
     for (const s of g.structs) { const v = this.structView(s); if (!v.model && v.info) this.tryStruct(v); const y = T.heightAt(s.x, s.y); v.root.position.set(s.x * PX, y - 0.05, s.y * PX);
       if (v.turret && s.aim !== undefined) { const want = Math.PI / 2 - s.aim - v.obj.rotation.y; let d = want - v.turret.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); v.turret.rotation.y += d * (1 - Math.exp(-dt * 8)); }

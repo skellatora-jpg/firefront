@@ -126,3 +126,34 @@ body.fp #top,body.fp .por,body.fp #bottom,body.fp #objectives{display:none}
 .semb{float:right;height:58px;margin-left:10px}
 .tke{width:30px;height:33px}.hemb{height:33px;display:block;filter:drop-shadow(0 1px 3px #000)}
 #ld-emb{display:flex;align-items:center;justify-content:center;gap:26px;margin:14px 0 4px}.lemb{height:120px;filter:drop-shadow(0 6px 16px #000);animation:fadeUp .8s both}#ld-emb span{color:var(--dim);font-size:22px;letter-spacing:.2em}
+/* ---------- story cutscenes (js/cutscene.js) ---------- */
+.cs-root{position:fixed;inset:0;z-index:60;background:#000;display:none;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none}
+.cs-root.on{display:block}
+.cs-stage{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden}
+.cs-img{position:absolute;inset:0;background:#000 center/cover no-repeat;opacity:0;transition:opacity 1.3s ease;will-change:transform,opacity}
+.cs-img.on{opacity:1}
+.cs-grade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%),linear-gradient(transparent 62%,rgba(0,0,0,.55))}
+.cs-bar{position:absolute;left:0;right:0;height:max(7vh,calc((100vh - 56.25vw) / 2));background:#000;z-index:2;transition:height .8s ease}
+.cs-top{top:0}.cs-bot{bottom:0}
+.cs-sub{position:absolute;left:50%;bottom:max(2.2vh,calc((100vh - 56.25vw) / 2 - 6vh));transform:translate(-50%,10px);width:min(1100px,84vw);z-index:3;text-align:center;opacity:0;transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.cs-sub.on{opacity:1;transform:translate(-50%,0)}
+.cs-name{font-size:clamp(12px,1.05vw,19px);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:.35em;text-shadow:0 1px 4px #000;font-weight:700}
+.cs-name:empty{display:none}
+.cs-text{font-size:clamp(17px,1.6vw,32px);line-height:1.35;color:#f2ead8;text-shadow:0 2px 6px #000,0 0 18px rgba(0,0,0,.9);padding:0 .5em}
+.cs-sub.narr .cs-text{font-style:italic;color:#e8dcc0}
+.cs-skip{position:absolute;right:max(18px,2vw);top:max(14px,calc((100vh - 56.25vw) / 2 + 12px));z-index:4;background:rgba(10,10,10,.55);border:1px solid rgba(214,170,74,.55);color:#e6dfd0;font-size:clamp(12px,.95vw,17px);padding:.5em 1.1em;letter-spacing:.14em;opacity:.75}
+.cs-skip:hover{opacity:1;border-color:var(--gold);background:rgba(40,30,12,.8)}
+.cs-skip span{color:var(--gold)}
+.cs-hint{position:absolute;left:max(18px,2vw);top:max(18px,calc((100vh - 56.25vw) / 2 + 16px));z-index:4;font-size:clamp(10px,.75vw,14px);letter-spacing:.12em;color:rgba(230,223,208,.45);text-transform:uppercase;pointer-events:none}
+.cs-hold{position:absolute;right:max(22px,2.2vw);bottom:max(22px,3vh);z-index:4;width:34px;height:34px;border-radius:50%;border:2px solid rgba(214,170,74,.25);opacity:0;transition:opacity .15s;pointer-events:none}
+.cs-hold i{position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--gold);clip-path:inset(0 0 100% 0)}
+.cs-hold.on{opacity:1}.cs-hold.on i{animation:csHold .85s linear forwards}
+@keyframes csHold{to{clip-path:inset(0 0 0 0)}}
+.cs-title{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .9s ease;pointer-events:none;text-align:center}
+.cs-root.titled .cs-title{opacity:1}
+.cs-title small{font-size:clamp(11px,.9vw,16px);letter-spacing:.5em;text-transform:uppercase;color:var(--dim);margin-bottom:.8em}
+.cs-title b{font-size:clamp(28px,3.4vw,64px);letter-spacing:.12em;text-transform:uppercase;color:#f0d890;text-shadow:0 0 24px rgba(255,140,40,.35),0 3px 8px #000;font-weight:700}
+.cs-fade{position:absolute;inset:0;z-index:5;background:#000;opacity:0;transition:opacity .8s ease;pointer-events:none}
+.cs-root.black .cs-fade{opacity:1}
+.cs-root.titled .cs-sub{opacity:0}
+.brief-cs{margin-left:8px}
