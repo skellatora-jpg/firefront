@@ -11,10 +11,10 @@
    ]
   },
   "walk": {
-   "src": "walking"
+   "src": "crouch"
   },
   "run": {
-   "src": "charge"
+   "src": "runfast4"
   },
   "aim": {
    "src": "combatidle"

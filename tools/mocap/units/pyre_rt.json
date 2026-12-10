@@ -2,8 +2,14 @@
  "style": "rifle2h",
  "clips": {
   "idle": {
-   "src": "idle",
-   "w": "low"
+   "src": "rifleaim",
+   "range": [
+    0,
+    6
+   ],
+   "pingpong": 3.0,
+   "w": "mocap",
+   "stab": 0.6
   },
   "walk": {
    "src": "riflewalk",

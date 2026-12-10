@@ -4,17 +4,49 @@
  "style": "rifle2h",
  "clips": {
   "idle": {
-   "src": "idle",
-   "w": "low"
+   "src": "rifleaim",
+   "range": [
+    0,
+    6
+   ],
+   "pingpong": 3.0,
+   "w": "mocap",
+   "stab": 0.6
   },
   "walk": {
-   "src": "riflewalk",
+   "src": "crouch",
    "w": "mocap",
-   "stab": 0.5
+   "stab": 0.5,
+   "overlay": {
+    "src": "riflewalk",
+    "bones": [
+     "Shoulder.L",
+     "UpperArm.L",
+     "LowerArm.L",
+     "Hand.L",
+     "Shoulder.R",
+     "UpperArm.R",
+     "LowerArm.R",
+     "Hand.R"
+    ]
+   }
   },
   "run": {
-   "src": "riflerun",
-   "w": "mocap"
+   "src": "runfast7",
+   "w": "mocap",
+   "overlay": {
+    "src": "riflerun",
+    "bones": [
+     "Shoulder.L",
+     "UpperArm.L",
+     "LowerArm.L",
+     "Hand.L",
+     "Shoulder.R",
+     "UpperArm.R",
+     "LowerArm.R",
+     "Hand.R"
+    ]
+   }
   },
   "aim": {
    "src": "rifleaim",

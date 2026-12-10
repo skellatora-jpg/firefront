@@ -11,10 +11,10 @@
    ]
   },
   "walk": {
-   "src": "walking"
+   "src": "quickwalk"
   },
   "run": {
-   "src": "running"
+   "src": "runfast4"
   },
   "aim": {
    "src": "pistol",

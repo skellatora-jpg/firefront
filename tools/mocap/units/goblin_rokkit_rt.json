@@ -9,8 +9,21 @@
    "stab": 0.4
   },
   "walk": {
-   "src": "riflewalk",
-   "stab": 0.85
+   "src": "sneaky",
+   "stab": 0.85,
+   "overlay": {
+    "src": "riflewalk",
+    "bones": [
+     "Shoulder.L",
+     "UpperArm.L",
+     "LowerArm.L",
+     "Hand.L",
+     "Shoulder.R",
+     "UpperArm.R",
+     "LowerArm.R",
+     "Hand.R"
+    ]
+   }
   },
   "run": {
    "src": "riflerun",

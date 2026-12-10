@@ -23,5 +23,17 @@
    ],
    "lhhold": "sword"
   }
+ ],
+ "rigid": [
+  {
+   "bone": "Chest",
+   "ymin": 0.1,
+   "zmin": 0.3
+  },
+  {
+   "bone": "Chest",
+   "ymin": 0.075,
+   "zmin": 0.78
+  }
  ]
 }

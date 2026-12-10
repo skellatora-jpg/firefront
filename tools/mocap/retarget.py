@@ -178,7 +178,9 @@ if style == 'shoulder':
     sh = tail('Shoulder.R'); Pc = Vector((sh.x + cfg.get('sx', 0.03), sh.y + 0.02, sh.z + cfg.get('sz', 0.12)))
     Wnew = Matrix.Translation(Pc) @ Rfix.to_matrix().to_4x4() @ Matrix.Translation(-c0) @ W['Wr']
     KSH = REST['Chest'].inverted() @ Wnew
-    sup = Pc + Vector((0.02, -cfg.get('support', 0.24), -0.09)); SUPL = Wnew.inverted() @ sup
+    BS = max(0.5, (tail('Shoulder.R').z - head('Hips').z) / 0.52)   # body scale vs a 1.8 m human
+    # left hand supports the tube well forward of the shoulder, under it and toward the body midline
+    sup = Pc + Vector((cfg.get('supx', 0.07) * BS, -cfg.get('support', 0.42) * BS, -cfg.get('supz', 0.1) * BS)); SUPL = Wnew.inverted() @ sup
     PCL = Wnew.inverted() @ Pc
 def place(wn, M, sf, spec, t):
     mode = spec.get('w', 'mocap'); W = WI[wn]

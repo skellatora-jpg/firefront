@@ -7,7 +7,7 @@
 #                "hold": "gun"|"sword", "part": "all"|"pistol"|"sword"}]}
 # Weapon glbs are Meshy side views normalised to 1 m: long axis X with the muzzle/tip at -X, Z up; points are in those units.
 import bpy, bmesh, sys, json, math
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Quaternion
 cfg = json.load(open(sys.argv[-1]))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=cfg['rig'])
@@ -114,6 +114,8 @@ for w in cfg.get('weapons', []):
         Rw = Matrix((xw, yw, zw)).transposed().to_quaternion(); yd = FWD; palm = Vector((sgn, 0, 0))
     else:
         Rw = basis(FWD, UP).to_quaternion(); yd = Vector((0, -1, -0.22)).normalized(); palm = Vector((sgn, 0, 0))
+    if w.get('roll'):   # spin the weapon about its own blade/barrel axis (e.g. a sabre's edge the right way round)
+        ax = (Rw @ Vector((0, 1, 0))).normalized(); Rw = Quaternion(ax, math.radians(w['roll'])) @ Rw
     Wh = LR(Vector(), Rw)
     Rh = hand_rot(side, yd, palm)
     wrist = -yd * (0.55 * HL) - palm * (0.028 * s18) + Vector((0, 0, w.get('dz', 0)))
@@ -227,6 +229,9 @@ if 'wings' in cfg:
         vidx = []
         for v in body.data.vertices:
             co = BW @ v.co
+            if 'back' in wc:   # membranes folded flat behind the back: everything far enough behind the chest, off the spine line
+                if (co.y - ch.y) > wc['back'] * H and sg * (co.x - ch.x) > wc.get('minx', 0.06) * H and co.z > hipz - wc.get('below', 0.3) * H: vidx.append(v.index)
+                continue
             if sg * (co.x - ch.x) < wc.get('minx', 0.8) * shx or co.z < hipz: continue
             tw = sum(g.weight for g in v.groups if vgn.get(g.group) in TORSO); aw = sum(g.weight for g in v.groups if vgn.get(g.group, '').startswith(('UpperArm', 'LowerArm', 'Hand')))
             if tw + aw > 0.6 and finger_d(co) > wc.get('rf', 0.08) * sh and core_dist(co, arms) > wc.get('r', 0.07) * sh: vidx.append(v.index)
@@ -236,7 +241,37 @@ if 'wings' in cfg:
         tip = max(cs, key=lambda c: (c - base).length); mid = base.lerp(tip, 0.5)
         names = ['Wing1.' + side, 'Wing2.' + side]; pts = [base, mid, tip]
         add_chain(names, pts, 'Chest'); weight_chain(vidx, names, pts, 'Chest', 0.12)
+        if 'back' in wc:   # feather the membrane's border so edge verts left on torso/legs don't stretch into spikes
+            sel = set(vidx); co_sel = {tuple(round(c, 4) for c in BW @ body.data.vertices[i].co) for i in vidx}
+            for v in body.data.vertices:   # glTF splits verts at UV seams: pull in coincident twins
+                if v.index not in sel and tuple(round(c, 4) for c in BW @ v.co) in co_sel: sel.add(v.index)
+            for _ in range(wc.get('feather', 3)):
+                grow = set()
+                for e in body.data.edges:
+                    a_, b_ = e.vertices
+                    if (a_ in sel) != (b_ in sel): grow.add(a_); grow.add(b_)
+                sel |= grow
+            bpy.context.view_layer.objects.active = body; body.select_set(True)
+            bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
+            for i in sel: body.data.vertices[i].select = True
+            bpy.ops.object.mode_set(mode='WEIGHT_PAINT'); body.data.use_paint_mask_vertex = True
+            bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.6, repeat=wc.get('smooth', 6))
+            bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
+            body.data.use_paint_mask_vertex = False; bpy.ops.object.mode_set(mode='OBJECT')
         print('wing', side, len(vidx), 'span', round((tip - base).length, 2))
+# rigid parts the auto-rigger skinned to the wrong bone (back banners, packs): pin verts inside a box (in units of body height) to one bone
+for rg in cfg.get('rigid', []):
+    H = max((BW @ v.co).z for v in body.data.vertices) - min((BW @ v.co).z for v in body.data.vertices)
+    sel = []
+    for v in body.data.vertices:
+        co = BW @ v.co; ok = True
+        for k, ax in (('x', 0), ('y', 1), ('z', 2)):
+            if k + 'min' in rg and co[ax] < rg[k + 'min'] * H: ok = False
+            if k + 'max' in rg and co[ax] > rg[k + 'max'] * H: ok = False
+        if ok: sel.append(v.index)
+    if rg['bone'] not in body.vertex_groups: body.vertex_groups.new(name=rg['bone'])
+    for g in body.vertex_groups: g.remove(sel)
+    body.vertex_groups[rg['bone']].add(sel, 1.0, 'REPLACE'); print('rigid', rg['bone'], len(sel))
 # casters/throwers without a gun: projectiles leave from the right hand
 if cfg.get('muzzleHand') and not any(w['bone'] == 'Weapon' for w in cfg.get('weapons', [])):
     sd = cfg['muzzleHand']; he = A.bones['HandEnd.' + sd].head_local if 'HandEnd.' + sd in A.bones else A.bones['Hand.' + sd].tail_local

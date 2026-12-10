@@ -11,7 +11,7 @@
    ]
   },
   "walk": {
-   "src": "orcwalk"
+   "src": "monster"
   },
   "run": {
    "src": "charge"

@@ -23,5 +23,10 @@
    ],
    "lhhold": "sword"
   }
- ]
+ ],
+ "wings": {
+  "back": 0.14,
+  "minx": 0.08,
+  "below": 0.3
+ }
 }
