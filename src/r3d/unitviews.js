@@ -18,6 +18,15 @@ function measureStride(obj, m, B, h) {
 }
 export const ROTOR_MODE = { human_vulture: 'tilt', alien_drone: 'sway' };
 const SIDE_COL = [0x4aa8ff, 0xff5a4a, 0xc8c8a0];
+// faint team-coloured rim light on unit silhouettes: keeps soldiers readable on dark ground and tells the sides apart
+const RIM = new Map(), RIM_K = [0.3, 0.32]; let RIM_ON = true;
+function rimMat(m, side) {
+  if (!m || side > 1 || !m.isMeshStandardMaterial) return m; const key = m.uuid + ':' + side; let r = RIM.get(key); if (r) return r;
+  r = m.clone(); const c = new THREE.Color(SIDE_COL[side]).multiplyScalar(RIM_ON ? RIM_K[side] : 0); r.userData.rimU = { value: c };
+  r.onBeforeCompile = sh => { sh.uniforms.uRim = r.userData.rimU; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += uRim * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);'); };
+  r.customProgramCacheKey = () => 'rim'; RIM.set(key, r); return r;
+}
+export function setRim(on) { RIM_ON = !!on; for (const [k, r] of RIM) { const side = +k.split(':')[1]; r.userData.rimU.value.set(SIDE_COL[side]).multiplyScalar(on ? RIM_K[side] : 0); } }
 const _up = new THREE.Vector3(0, 1, 0), _ax = new THREE.Vector3(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion(), _pq2 = new THREE.Quaternion();
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _o = new THREE.Object3D();
 
@@ -36,7 +45,7 @@ class View {
     if (m) {
       if (this.obj) this.root.remove(this.obj); this.obj = A.clone(m); this.model = m; this.info = info; this.root.add(this.obj); this.h = info.height || 1.8;
       this.mixer = new THREE.AnimationMixer(this.obj); this.actions = {}; for (const k in m.clips) { const a = this.mixer.clipAction(m.clips[k]); this.actions[k] = a; if (['attack', 'kneelfire', 'hit', 'death', 'death2', 'melee', 'throw'].includes(k)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } }
-      this.nodes = {}; this.bones = {}; this.obj.traverse(o => { const n = norm(o.name); if (o.isBone) this.bones[n] = o; this.nodes[n] = o; if (o.isSkinnedMesh) o.frustumCulled = false; });
+      this.nodes = {}; this.bones = {}; const sd = this.u.side; this.obj.traverse(o => { const n = norm(o.name); if (o.isBone) this.bones[n] = o; this.nodes[n] = o; if (o.isSkinnedMesh) o.frustumCulled = false; if (o.isMesh && sd < 2) o.material = Array.isArray(o.material) ? o.material.map(x => rimMat(x, sd)) : rimMat(o.material, sd); });
       this.turret = this.nodes.turret || null; this.rotors = Object.keys(this.nodes).filter(k => k.startsWith('rotor')).map(k => this.nodes[k]); this.wheels = Object.keys(this.nodes).filter(k => k.startsWith('wheel')).map(k => this.nodes[k]);
       if (!m.stride) m.stride = measureStride(this.obj, m, this.bones, this.h);
       this.muzzle = this.nodes.muzzle || null; this.muzzle2 = this.nodes.muzzle2 || null; this.mzi = 0; this.play(this.actions.idle ? 'idle' : Object.keys(this.actions)[0], 0); if (this.mixer) this.mixer.update(Math.random() * 2);

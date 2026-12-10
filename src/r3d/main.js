@@ -7,7 +7,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { PX, CS, clamp, lerp } from './util.js';
 import { Terrain, themeFor } from './terrain.js';
 import { Assets } from './assets.js';
-import { UnitViews } from './unitviews.js';
+import { UnitViews, setRim } from './unitviews.js';
 import { WorldObjects } from './objects.js';
 import { FxSystem } from './fx.js';
 import { FirstPerson } from './firstperson.js';
@@ -106,7 +106,7 @@ class Renderer3D {
     if (QUALITY[this.quality].bloom) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
   }
 }
-const R3D = new Renderer3D(); R3D.ModelViewer = ModelViewer; R3D.PX = PX;
+const R3D = new Renderer3D(); R3D.ModelViewer = ModelViewer; R3D.PX = PX; R3D.setRim = setRim;
 window.R3D = R3D;
 window.FPS = { get active() { return !!(R3D.fp && R3D.fp.active); }, get unit() { return R3D.fp ? R3D.fp.unit : null; }, exit(r) { if (R3D.fp) R3D.fp.exit(r); }, controlUnit(u, dt) { if (R3D.fp) R3D.fp.controlUnit(u, dt); } };
 export default R3D;

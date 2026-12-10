@@ -10,7 +10,7 @@ const UI = {
   game: null, bg: null, powerArm: -1, keys: {}, last: 0, lane: -1, stance: 'assault', thumbs: {}, toastQ: [], dirty: true,
   init() {
     { const em = document.getElementById('embers'); if (em) for (let i = 0; i < 46; i++) { const e = document.createElement('i'); e.style.left = (8 + Math.random() * 84) + '%'; e.style.setProperty('--dx', ((Math.random() - 0.5) * 120) + 'px'); e.style.animationDuration = (2.6 + Math.random() * 3.4) + 's'; e.style.animationDelay = (-Math.random() * 6) + 's'; const s = 2 + Math.random() * 3; e.style.width = e.style.height = s + 'px'; em.appendChild(e); } }
-    this.settings = Object.assign({ quality: 'medium', sens: 1, edge: false, voice: true, director: true, numkeys: 'buy' }, U.store.get('settings3d', {}));
+    this.settings = Object.assign({ quality: 'medium', sens: 1, edge: false, voice: true, director: true, numkeys: 'buy', rim: true }, U.store.get('settings3d', {})); if (R3D.setRim) R3D.setRim(this.settings.rim);
     this.canvas = $('#game'); R3D.quality = this.settings.quality; R3D.init(this.canvas, $('#ov'));
     addEventListener('resize', () => { R3D.resize(); for (const p of this.portraits || []) if (p) p.mv.resize(); if (this.codexMV) this.codexMV.resize(); });
     this.bindInput(); this.buildMenus(); this.thumbMV = new R3D.ModelViewer(R3D, $('#thumb'), { mode: 'full', spin: 0, yaw: 0.5 });
@@ -130,6 +130,7 @@ const UI = {
     row('Commander voices', seg([[true, 'On'], [false, 'Off']], S.voice, v => { S.voice = v; A.voice = v; Audio.save(); this.saveSettings(); }));
     row('Mouse sensitivity (first person)', range(S.sens, v => { S.sens = v; this.saveSettings(); }, 0.3, 2.5, 0.1));
     row('Edge scrolling', seg([[true, 'On'], [false, 'Off']], S.edge, v => { S.edge = v; this.saveSettings(); }));
+    row('Team outline', seg([[true, 'On'], [false, 'Off']], S.rim, v => { S.rim = v; this.saveSettings(); if (R3D.setRim) R3D.setRim(v); }));
     row('Number keys', seg([['buy', 'Deploy units'], ['groups', 'Control groups']], S.numkeys, v => { S.numkeys = v; this.saveSettings(); }));
     row('AI vs AI camera director', seg([[true, 'On'], [false, 'Off']], S.director, v => { S.director = v; this.saveSettings(); }));
   },

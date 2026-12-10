@@ -2,207 +2,184 @@
  "props": {
   "arch": {
    "files": [
-    "prop_arch.glb",
-    "prop_arch_b.glb"
+    "prop_arch.glb"
    ],
    "height": 5.17,
-   "radius": 2.45
+   "radius": 3.48
   },
   "banner": {
    "files": [
-    "prop_banner.glb",
-    "prop_banner_b.glb"
+    "prop_banner.glb"
    ],
    "height": 4.31,
-   "radius": 0.67
+   "radius": 0.54
   },
   "barrel": {
    "files": [
-    "prop_barrel.glb",
-    "prop_barrel_b.glb"
+    "prop_barrel.glb"
    ],
    "height": 0.9,
-   "radius": 0.31
+   "radius": 0.3
   },
   "bones": {
    "files": [
     "prop_bones.glb"
    ],
-   "height": 0.53,
+   "height": 0.77,
    "radius": 1.7
   },
   "brazier": {
    "files": [
-    "prop_brazier.glb",
-    "prop_brazier_b.glb"
+    "prop_brazier.glb"
    ],
    "height": 1.82,
-   "radius": 0.51
+   "radius": 1.41
   },
   "cart": {
    "files": [
-    "prop_cart.glb",
-    "prop_cart_b.glb"
+    "prop_cart.glb"
    ],
-   "height": 1.63,
-   "radius": 2.71
+   "height": 2,
+   "radius": 1.66
   },
   "crate": {
    "files": [
-    "prop_crate.glb",
-    "prop_crate_b.glb"
+    "prop_crate.glb"
    ],
-   "height": 0.88,
+   "height": 0.65,
    "radius": 0.49
   },
   "crystal": {
    "files": [
-    "prop_crystal.glb",
-    "prop_crystal_b.glb"
+    "prop_crystal.glb"
    ],
    "height": 2.14,
-   "radius": 0.86
+   "radius": 1.4
   },
   "deadtree": {
    "files": [
-    "prop_deadtree.glb",
-    "prop_deadtree_b.glb"
+    "prop_deadtree.glb"
    ],
    "height": 5.37,
-   "radius": 2.03
+   "radius": 1.84
   },
   "fern": {
    "files": [
-    "prop_fern.glb",
-    "prop_fern_b.glb"
+    "prop_fern.glb"
    ],
-   "height": 0.87,
+   "height": 1.34,
    "radius": 1.12
   },
   "hedgehog": {
    "files": [
-    "prop_hedgehog.glb",
-    "prop_hedgehog_b.glb"
+    "prop_hedgehog.glb"
    ],
    "height": 1.23,
-   "radius": 0.83
+   "radius": 0.79
   },
   "icespike": {
    "files": [
-    "prop_icespike.glb",
-    "prop_icespike_b.glb"
+    "prop_icespike.glb"
    ],
    "height": 2.4,
-   "radius": 1.06
+   "radius": 1.62
   },
   "lamp": {
    "files": [
     "prop_lamp.glb"
    ],
    "height": 3.88,
-   "radius": 0.77
+   "radius": 0.34
   },
   "mushroom": {
    "files": [
-    "prop_mushroom.glb",
-    "prop_mushroom_b.glb"
+    "prop_mushroom.glb"
    ],
    "height": 2.18,
-   "radius": 1.43
+   "radius": 1.36
   },
   "oak": {
    "files": [
-    "prop_oak.glb",
-    "prop_oak_b.glb"
+    "prop_oak.glb"
    ],
    "height": 5.71,
-   "radius": 2.94
+   "radius": 3.93
   },
   "obelisk": {
    "files": [
-    "prop_obelisk.glb",
-    "prop_obelisk_b.glb"
+    "prop_obelisk.glb"
    ],
    "height": 4.63,
-   "radius": 0.75
+   "radius": 0.72
   },
   "palm": {
    "files": [
-    "prop_palm.glb",
-    "prop_palm_b.glb"
+    "prop_palm.glb"
    ],
    "height": 5.51,
-   "radius": 3.08
+   "radius": 1.78
   },
   "pillar": {
    "files": [
-    "prop_pillar.glb",
-    "prop_pillar_b.glb"
+    "prop_pillar.glb"
    ],
    "height": 4.01,
-   "radius": 0.63
+   "radius": 0.65
   },
   "pine": {
    "files": [
-    "prop_pine.glb",
-    "prop_pine_b.glb"
+    "prop_pine.glb"
    ],
    "height": 6.71,
-   "radius": 1.78
+   "radius": 1.51
   },
   "pipe": {
    "files": [
-    "prop_pipe.glb",
-    "prop_pipe_b.glb"
+    "prop_pipe.glb"
    ],
-   "height": 1.68,
-   "radius": 1.76
+   "height": 1.8,
+   "radius": 1.21
   },
   "rock": {
    "files": [
-    "prop_rock.glb",
-    "prop_rock_b.glb"
+    "prop_rock.glb"
    ],
-   "height": 1.26,
-   "radius": 1.51
+   "height": 1.5,
+   "radius": 1.06
   },
   "ruin": {
    "files": [
-    "prop_ruin.glb",
-    "prop_ruin_b.glb"
+    "prop_ruin.glb"
    ],
    "height": 3.05,
-   "radius": 1.75
+   "radius": 1.64
   },
   "sandbag": {
    "files": [
-    "prop_sandbag.glb",
-    "prop_sandbag_b.glb"
+    "prop_sandbag.glb"
    ],
-   "height": 0.72,
-   "radius": 1.02
+   "height": 0.95,
+   "radius": 0.67
   },
   "skullpile": {
    "files": [
-    "prop_skullpile.glb",
-    "prop_skullpile_b.glb"
+    "prop_skullpile.glb"
    ],
-   "height": 0.74,
+   "height": 0.9,
    "radius": 0.92
   },
   "statue": {
    "files": [
-    "prop_statue.glb",
-    "prop_statue_b.glb"
+    "prop_statue.glb"
    ],
    "height": 3.2,
-   "radius": 0.75
+   "radius": 0.51
   },
   "tomb": {
    "files": [
     "prop_tomb.glb"
    ],
-   "height": 1.39,
+   "height": 1.56,
    "radius": 1.6
   },
   "toxbarrel": {
@@ -210,21 +187,20 @@
     "prop_toxbarrel.glb"
    ],
    "height": 0.99,
-   "radius": 0.76
+   "radius": 0.61
   },
   "vent": {
    "files": [
-    "prop_vent.glb",
-    "prop_vent_b.glb"
+    "prop_vent.glb"
    ],
-   "height": 1.11,
-   "radius": 0.87
+   "height": 1.3,
+   "radius": 0.56
   },
   "wreck": {
    "files": [
     "prop_wreck.glb"
    ],
-   "height": 1.96,
+   "height": 3.31,
    "radius": 2.73
   },
   "xbarrel": {
@@ -232,57 +208,57 @@
     "prop_xbarrel.glb"
    ],
    "height": 1.02,
-   "radius": 0.31
+   "radius": 0.33
   }
  },
  "structs": {
   "hq_alien": {
    "file": "hq_alien.glb",
-   "height": 9.51,
+   "height": 8.6,
    "radius": 4.73,
-   "tris": 9808
+   "tris": 14699
   },
   "hq_demon": {
    "file": "hq_demon.glb",
-   "height": 11.48,
+   "height": 8.26,
    "radius": 4.91,
-   "tris": 8432
+   "tris": 13879
   },
   "hq_elf": {
    "file": "hq_elf.glb",
-   "height": 9.7,
+   "height": 7.49,
    "radius": 4.85,
-   "tris": 7796
+   "tris": 15224
   },
   "hq_goblin": {
    "file": "hq_goblin.glb",
-   "height": 10.4,
+   "height": 9.23,
    "radius": 5.74,
-   "tris": 10236
+   "tris": 13559
   },
   "hq_human": {
    "file": "hq_human.glb",
-   "height": 10.43,
+   "height": 7.16,
    "radius": 4.53,
-   "tris": 7484
+   "tris": 14430
   },
   "hq_reptile": {
    "file": "hq_reptile.glb",
-   "height": 9.3,
+   "height": 8.34,
    "radius": 6.51,
-   "tris": 11642
+   "tris": 14320
   },
   "hq_slime": {
    "file": "hq_slime.glb",
-   "height": 7.91,
+   "height": 6.44,
    "radius": 5.31,
-   "tris": 7768
+   "tris": 15791
   },
   "hq_spirit": {
    "file": "hq_spirit.glb",
-   "height": 10.3,
+   "height": 6.91,
    "radius": 5.2,
-   "tris": 6246
+   "tris": 14019
   },
   "turret_alien": {
    "file": "turret_alien.glb",
