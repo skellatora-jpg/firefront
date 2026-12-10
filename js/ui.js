@@ -89,7 +89,7 @@ const UI = {
   buildCampaign() {
     const list = $('#cp-list'); list.innerHTML = ''; const st = this.campaignProgress(); const reached = U.store.get('campaign', 0);
     const done = i => st ? !!st.done[CAMPAIGN[i].id] : i < reached; const open = i => i === 0 || done(i - 1) || (st ? false : i <= reached);
-    CAMPAIGN.forEach((m, i) => { const ok = open(i); const c = el('div', 'ms' + (ok ? '' : ' lock') + (done(i) ? ' done' : ''), `<b>${i + 1}. ${m.title}</b><small>${MAPS.find(x => x.id === m.map)?.name || m.map} · vs ${FACTIONS[m.enemy]?.short || m.enemy}${m.type ? ' · ' + m.type : ''}</small>`); if (ok) c.onclick = () => { this.click(); list.querySelectorAll('.ms').forEach(x => x.classList.remove('on')); c.classList.add('on'); this.briefing(i); }; list.appendChild(c); });
+    CAMPAIGN.forEach((m, i) => { const ok = open(i); const c = el('div', 'ms' + (ok ? '' : ' lock') + (done(i) ? ' done' : ''), `<b>${/^[IVXLC]+\. /.test(m.title) ? m.title : (i + 1) + '. ' + m.title}</b><small>${MAPS.find(x => x.id === m.map)?.name || m.map} · vs ${FACTIONS[m.enemy]?.short || m.enemy}${m.type ? ' · ' + m.type : ''}</small>`); if (ok) c.onclick = () => { this.click(); list.querySelectorAll('.ms').forEach(x => x.classList.remove('on')); c.classList.add('on'); this.briefing(i); }; list.appendChild(c); });
     let first = 0; for (let i = 0; i < CAMPAIGN.length; i++) if (open(i) && !done(i)) { first = i; break; } list.children[first] && list.children[first].click(); $('#cp-sum').textContent = `${CAMPAIGN.filter((m, i) => done(i)).length} / ${CAMPAIGN.length} chapters complete`;
   },
   briefing(i) {
@@ -117,7 +117,7 @@ const UI = {
   },
   codexUnit(fac, u) {
     this.codexMV.setRim(FACTIONS[fac].color); this.codexMV.show(fac + '_' + u.id, 'idle'); this.codexClips(); const ab = typeof abilitiesFor === 'function' ? abilitiesFor(u) : []; const P = typeof PROJ !== 'undefined' ? PROJ[u.proj] : null;
-    $('#cx-info').innerHTML = `<h2>${u.name}</h2><p><i>${u.role || ''}</i></p>${u.lore ? `<p>${u.lore}</p>` : ''}<table><tr><td>Tier <b>${u.tier}</b></td><td>Cost <b>${u.cost}</b></td><td>Squad <b>${u.squad}</b></td></tr><tr><td>Health <b>${u.hp}</b></td><td>Armour <b>${(typeof ARMOR_NAMES !== 'undefined' && ARMOR_NAMES[u.armor]) || u.armor}</b></td><td>Speed <b>${u.speed}</b></td></tr><tr><td>Damage <b>${u.dmg}</b> ${u.dtype}</td><td>Range <b>${u.range}</b></td><td>Rate <b>${u.rof}s</b></td></tr></table>${u.trait ? `<p><b>Trait:</b> ${u.trait}</p>` : ''}${ab && ab.length ? `<h3>Abilities</h3>${ab.map(a => `<p><b>${a.name}</b>: ${a.desc || ''}</p>`).join('')}` : ''}${u.strong ? `<p><b>Strong against:</b> ${u.strong}</p>` : ''}${u.weak ? `<p><b>Weak against:</b> ${u.weak}</p>` : ''}`;
+    $('#cx-info').innerHTML = `<h2>${u.name}</h2><p><i>${u.role || ''}</i></p>${u.lore ? `<p>${u.lore}</p>` : ''}<table><tr><td>Tier <b>${u.tier}</b></td><td>Cost <b>${u.cost}</b></td><td>Squad <b>${u.squad}</b></td></tr><tr><td>Health <b>${Math.round(u.hp)}</b></td><td>Armour <b>${(typeof ARMOR_NAMES !== 'undefined' && ARMOR_NAMES[u.armor]) || u.armor}</b></td><td>Speed <b>${u.speed}</b></td></tr><tr><td>Damage <b>${+(+u.dmg).toFixed(1)}</b> ${u.dtype}</td><td>Range <b>${u.range}</b></td><td>Rate <b>${u.rof}s</b></td></tr></table>${u.trait ? `<p><b>Trait:</b> ${u.trait}</p>` : ''}${ab && ab.length ? `<h3>Abilities</h3>${ab.map(id => (typeof ABILITIES !== 'undefined' && ABILITIES[id]) || (typeof id === 'object' ? id : null)).filter(Boolean).map(a => `<p><b>${a.name}</b>: ${a.desc || ''}</p>`).join('')}` : ''}${u.strong ? `<p><b>Strong against:</b> ${u.strong}</p>` : ''}${u.weak ? `<p><b>Weak against:</b> ${u.weak}</p>` : ''}`;
   },
   codexClips() { const box = $('#cx-clips'); box.innerHTML = ''; const fill = () => { const cl = this.codexMV.clips(); if (!cl.length) { setTimeout(fill, 150); return; } box.innerHTML = ''; for (const c of cl) { const b = el('button', '', c); b.onclick = () => this.codexMV.play(c); box.appendChild(b); } }; fill(); },
   buildSettings(from) {
@@ -357,6 +357,7 @@ const UI = {
     const cv = this.canvas; const fpA = () => R3D.fp && R3D.fp.active;
     addEventListener('keydown', e => {
       const k = e.key.toLowerCase(); if (e.target && e.target.tagName === 'INPUT') return; this.keys[k] = true; const g = this.game;
+      if (k === 'escape') { const scr = [...document.querySelectorAll('.screen.on')].find(x => x.id !== 'scr-main' && x.querySelector('.back')); if (scr && !document.body.classList.contains('cs-active')) { scr.querySelector('.back').click(); e.preventDefault(); return; } }
       if (fpA()) { R3D.fp.keys[k] = true; if (k === 'f' || k === 'escape') { R3D.fp.exit(); e.preventDefault(); } else if (k >= '1' && k <= '3') R3D.fp.ability(+k - 1); else if (k === ' ') e.preventDefault(); return; }
       if (!g) return; const pv = !g.opt.aivai;
       const dg = /^(Digit|Numpad)([1-9])$/.exec(e.code || ''); const num = dg ? +dg[2] : 0;

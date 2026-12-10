@@ -49,7 +49,7 @@ class View {
       this.turret = this.nodes.turret || null; this.rotors = Object.keys(this.nodes).filter(k => k.startsWith('rotor')).map(k => this.nodes[k]); this.wheels = Object.keys(this.nodes).filter(k => k.startsWith('wheel')).map(k => this.nodes[k]);
       if (!m.stride) m.stride = measureStride(this.obj, m, this.bones, this.h);
       this.muzzle = this.nodes.muzzle || null; this.muzzle2 = this.nodes.muzzle2 || null; this.mzi = 0; this.play(this.actions.idle ? 'idle' : Object.keys(this.actions)[0], 0); if (this.mixer) this.mixer.update(Math.random() * 2);
-    } else if (!this.obj) { this.obj = placeholder(this.u.def, this.u.side); this.root.add(this.obj); this.h = 1.7; this.waiting = !!info; }
+    } else if (!this.obj) { this.obj = placeholder(this.u.def, this.u.side); this.root.add(this.obj); this.h = 1.7; this.waiting = !!info; if (info) this.obj.visible = false; }
   }
   play(name, fade = 0.18, ts = 1) {
     if (!this.actions) return; let a = this.actions[name]; if (!a) { const alt = { run: 'walk', aim: 'idle', kneel: 'aim', kneelfire: 'attack', death2: 'death', hit: null, melee: 'attack', throw: 'attack' }[name]; if (alt) { name = alt; a = this.actions[alt]; } } if (!a) return;
@@ -59,7 +59,7 @@ class View {
   muzzlePos(out) { if (this.muzzle) { const m = this.muzzle2 && (this.mzi++ & 1) ? this.muzzle2 : this.muzzle; m.getWorldPosition(out); return out; } out.copy(this.root.position); out.y += this.h * 0.75 + (this.obj && this.obj.userData.placeholder && this.u.def.fly ? 5 : 0); return out; }
   headPos(out) { const hb = this.bones && this.bones.head; if (hb) return hb.getWorldPosition(out); out.copy(this.root.position); out.y += this.h * 0.9; return out; }
   update(dt, T) {
-    const u = this.u, V = this.V; if (this.waiting && !this.model) { const m = V.R.assets.getUnit(this.key); if (m) { this.waiting = false; this.tryModel(); } }
+    const u = this.u, V = this.V; if (this.waiting && !this.model) { const m = V.R.assets.getUnit(this.key); if (m) { this.waiting = false; this.tryModel(); } else if (m === null && this.obj && V.R.assets.models[V.R.assets.unitFile(this.key)] === null) { this.waiting = false; this.obj.visible = true; } }
     if (this.dead) return this.updateDead(dt, T);
     const x = u.x * PX, z = u.y * PX; const dx = u.x - this.lx, dy = u.y - this.ly; const inst = Math.hypot(dx, dy) * PX / Math.max(dt, 1e-3); this.spd = lerp(this.spd, Math.min(inst, 14), 1 - Math.exp(-dt * 8)); this.lx = u.x; this.ly = u.y;
     let ty = T.heightAt(u.x, u.y); if (u.def.fly || u.mode === 1) ty = Math.max(ty, 0); const air = (u.zz !== undefined ? u.zz : 0);

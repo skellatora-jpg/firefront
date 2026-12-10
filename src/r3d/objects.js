@@ -35,7 +35,7 @@ export class WorldObjects {
   tryStruct(v) {
     const A = this.R.assets, s = v.s; const m = v.info ? A.models[v.info.file] : null; if (v.info && m === undefined) { A.load(v.info.file); }
     if (m && !v.model) { if (v.obj) v.root.remove(v.obj); v.obj = A.clone(m); v.model = m; v.root.add(v.obj); const sc = (s.scale || 1) * (s.kind === 'bunker' ? 1.3 : 1); v.obj.scale.setScalar(sc); v.turret = null; v.obj.traverse(o => { if (norm(o.name) === 'turret') v.turret = o; if (norm(o.name) === 'muzzle') v.muzzle = o; }); v.h = (v.info.height || 4) * sc; v.obj.rotation.y = s.kind === 'turret' || s.kind === 'bunker' ? 0 : (s.side === 1 ? -Math.PI / 2 : Math.PI / 2); }
-    else if (!v.obj) { const r = s.r * PX, h = s.kind === 'hq' ? 6 : 2.4; v.obj = new THREE.Mesh(new THREE.BoxGeometry(r * 1.5, h, r * 1.5), new THREE.MeshStandardMaterial({ color: SIDE_COL[s.side], roughness: 0.8 })); v.obj.position.y = h / 2; v.obj.castShadow = true; v.root.add(v.obj); v.h = h; }
+    else if (!v.obj) { const h = s.kind === 'hq' ? 6 : 2.4; v.obj = new THREE.Group(); v.root.add(v.obj); v.h = h; if (!v.info) { const r = s.r * PX; const b = new THREE.Mesh(new THREE.BoxGeometry(r * 1.5, h, r * 1.5), new THREE.MeshStandardMaterial({ color: SIDE_COL[s.side], roughness: 0.8 })); b.position.y = h / 2; b.castShadow = true; v.obj.add(b); } }
   }
   muzzleOf(s, out) { const v = this.structs.get(s); if (v && v.muzzle) return v.muzzle.getWorldPosition(out); out.set(s.x * PX, this.R.terrain.heightAt(s.x, s.y) + (v ? v.h * 0.7 : 2), s.y * PX); return out; }
   // ---------- objective flags ----------

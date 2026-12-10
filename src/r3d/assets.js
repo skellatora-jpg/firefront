@@ -34,9 +34,8 @@ export class Assets {
   preloadGame(g, onProgress) {
     const files = new Set(); const facs = new Set(g.sides.map(s => s.faction)); facs.add('spirit'); facs.add('demon');
     for (const k in this.man.units) if (facs.has(k.split('_')[0])) files.add(this.man.units[k].file);
-    for (const k in this.man.props) for (const f of (this.man.props[k].files || [this.man.props[k].file])) if (f) files.add(f);
+    const pk = new Set((g.props || []).map(q => q.k)); for (const k in this.man.props) if (!pk.size || pk.has(k)) for (const f of (this.man.props[k].files || [this.man.props[k].file])) if (f) files.add(f);
     for (const k in this.man.structs) { const f = k.split('_')[1]; if (!f || facs.has(f)) files.add(this.man.structs[k].file); }
-    for (const k in (this.man.kit || {})) if (this.man.kit[k].file) files.add(this.man.kit[k].file);
     for (const f of ['debris.glb', 'supply.glb', 'flag.glb']) if (this.man.misc && this.man.misc[f]) files.add(f);
     for (const f of decorFiles(g.map, this.man)) files.add(f);
     const list = [...files]; let n = 0; return Promise.all(list.map(f => this.load(f).then(() => { n++; if (onProgress) onProgress(n / list.length); }))).then(() => true);

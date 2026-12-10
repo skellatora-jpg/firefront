@@ -4,7 +4,7 @@ import { PX, CS, hash2, vnoise, fbm, clamp, lerp, sstep, rng, tex, noiseTex, wat
 
 // layers: base, alt, road, floor, dug
 export const THEMES = {
-  mud: { L: ['mud', 'grass', 'cobble', 'concrete', 'earth'], wall: 'w_concrete', wallTint: 0xb0aaa0, grass: 0x6a7040, grassN: 0.35, water: 0x3a4a3c, sun: [0.42, 0.9], sunCol: 0xffe2c0, sunI: 2.6, amb: 0x8090a8, ambI: 0.85, fog: 0x8e939a, fogD: 0.0075, sky: [9, 2.2], weather: 'rain' },
+  mud: { L: ['mud', 'grass', 'cobble', 'planks', 'earth'], wall: 'w_concrete', wallTint: 0xb0aaa0, grass: 0x6a7040, grassN: 0.35, water: 0x3a4a3c, sun: [0.42, 0.9], sunCol: 0xffe2c0, sunI: 2.6, amb: 0x8090a8, ambI: 0.85, fog: 0x8e939a, fogD: 0.0075, sky: [9, 2.2], weather: 'rain' },
   city: { L: ['concrete', 'rubble', 'asphalt', 'cobble', 'earth'], wall: 'w_brick', wallTint: 0xb8b0a8, grass: 0, water: 0x2a3a48, sun: [0.3, -0.7], sunCol: 0xffc898, sunI: 2.8, amb: 0x7080a8, ambI: 0.8, fog: 0x7a7f90, fogD: 0.008, sky: [12, 2.5], weather: 'ash' },
   forest: { L: ['grass', 'grassrock', 'earth', 'cobble', 'earth'], wall: 'w_brick', wallTint: 0xc8d0c0, grass: 0x5a8a3a, grassN: 1, water: 0x2a6a7a, sun: [0.75, 0.5], sunCol: 0xfff0d0, sunI: 3.2, amb: 0x88b0a0, ambI: 0.9, fog: 0x9ab8a8, fogD: 0.0055, sky: [4, 1.2], weather: 'fireflies' },
   foundry: { L: ['ash', 'cracked', 'asphalt', 'concrete', 'rubble'], wall: 'w_metal', wallTint: 0xa09088, grass: 0, water: 0x2a2a2a, sun: [0.25, 1.2], sunCol: 0xff9860, sunI: 2.4, amb: 0x806058, ambI: 0.75, fog: 0x4a322a, fogD: 0.010, sky: [16, 3.5], weather: 'embers' },
@@ -300,7 +300,7 @@ normal = normalize((viewMatrix*vec4(wn,0.)).xyz);`);
     }
     const addMerged = (arr, mat) => { if (!arr.length) return null; const g = mergeGeometries(arr); for (const q of arr) q.dispose(); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; S.add(m); return m; };
     addMerged(wallG, new THREE.MeshStandardMaterial({ map: tex(th.wall + '_d', true), normalMap: tex(th.wall + '_n', false), color: th.wallTint, roughness: 0.95, metalness: th.wall === 'w_metal' ? 0.35 : 0, envMapIntensity: 0.3 }));
-    addMerged(capG, new THREE.MeshStandardMaterial({ map: tex('concrete_d', true), color: new THREE.Color(th.wallTint).multiplyScalar(0.8), roughness: 1, envMapIntensity: 0.2 }));
+    addMerged(capG, new THREE.MeshStandardMaterial({ map: tex(th.wall + '_d', true), normalMap: tex(th.wall + '_n', false), color: new THREE.Color(th.wallTint).multiplyScalar(0.78), roughness: 0.95, metalness: th.wall === 'w_metal' ? 0.35 : 0, envMapIntensity: 0.3 }));
     this.roofs = addMerged(beamG, new THREE.MeshStandardMaterial({ map: tex('w_metal_d', true), normalMap: tex('w_metal_n', false), color: 0x8a8480, roughness: 0.7, metalness: 0.6 }));
     addMerged(deckG, new THREE.MeshStandardMaterial({ map: tex('planks_d', true), normalMap: tex('planks_n', false), color: 0x9a8a78, roughness: 0.9 }));
     const inst = (geo, mat, arr, fn, shadow = true) => { if (!arr.length) return null; const m = new THREE.InstancedMesh(geo, mat, arr.length); const o = new THREE.Object3D(); arr.forEach((a, i) => { fn(o, a); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = shadow; m.receiveShadow = true; m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); S.add(m); return m; };
