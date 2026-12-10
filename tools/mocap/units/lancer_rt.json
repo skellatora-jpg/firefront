@@ -57,6 +57,27 @@
    "inplace": false,
    "loop": false,
    "hscale": 0.45
+  },
+  "kneel": {
+   "src": "rifleaim",
+   "range": [
+    0,
+    6
+   ],
+   "pingpong": 2.0,
+   "stab": 0.95,
+   "kneel": true
+  },
+  "kneelfire": {
+   "src": "rifleaim",
+   "hold": 2,
+   "len": 0.5,
+   "stab": 0.95,
+   "kick": 0.1,
+   "kickRot": 5,
+   "kickChest": 5,
+   "loop": false,
+   "kneel": true
   }
  },
  "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/lancer.blend",

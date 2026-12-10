@@ -332,6 +332,17 @@ def build(name, spec):
                     if n in A.bones: REPL[n] = Quaternion(kx, a)
                 if 'UpperLeg.' + s_ in A.bones:   # a touch of splay so the legs don't fuse into one silhouette
                     REPL['UpperLeg.' + s_] = Quaternion(UP.cross(kx).normalized(), sg * math.radians(fl.get('splay', 4))) @ REPL['UpperLeg.' + s_]
+        kn_ = spec.get('kneel')
+        if kn_:   # kneeling in cover: designed legs (left foot planted forward, right knee on the ground), upper body from the source
+            kx = Vector((1, 0, 0)); kc = cfg.get('kneelPose', {})
+            L_ = kc.get('L', [-82, -4, 0, 0]); R_ = kc.get('R', [-12, 104, 80, 10])
+            for s_, sg, ang in (('L', 1, L_), ('R', -1, R_)):
+                for n, a in zip(('UpperLeg.', 'LowerLeg.', 'Foot.', 'Toe.'), ang):
+                    if n + s_ in A.bones: REPL[n + s_] = Quaternion(kx, math.radians(a))
+                sp_ = Quaternion(UP, sg * math.radians(kc.get('splay', 10)))
+                for n in ('UpperLeg.', 'LowerLeg.', 'Foot.', 'Toe.'):
+                    if n + s_ in REPL: REPL[n + s_] = sp_ @ REPL[n + s_]
+            hp = hp + Vector((0, kc.get('back', 0.06) * head('Hips').z / 0.95, 0))
         e = recoil_e(t) if 'hold' in spec else 0
         if e: extra['Chest'] = Quaternion(Vector((1, 0, 0)), -math.radians(spec.get('kickChest', 3)) * e) @ extra.get('Chest', Quaternion())
         ov = ovf[fi % len(ovf)] if ovf else None

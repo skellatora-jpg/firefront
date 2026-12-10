@@ -39,23 +39,25 @@ def deaths(w='free'):
     return {'hit': dict(HIT, w=w), 'death': {'src': 'deathback', 'w': w, 'release': 0.3, 'ground': 'clamp', 'inplace': False, 'loop': False, 'hscale': 0.7},
             'death2': {'src': 'blown', 'w': w, 'release': 0.2, 'ground': 'clamp', 'inplace': False, 'loop': False, 'hscale': 0.45}}
 IDLEP = [14, -3]
+def kneel(c):   # crouched-in-cover variants of aim and fire
+    c['kneel'] = dict(c['aim'], kneel=True); c['kneelfire'] = dict(c['attack'], kneel=True)
 def clips(style, atk=None, fly=False):
     if style == 'rifle2h':
         c = {'idle': {'src': 'rifleaim', 'range': [0, 6], 'pingpong': 3.0, 'w': 'mocap', 'stab': 0.6}, 'walk': {'src': 'riflewalk', 'w': 'mocap', 'stab': 0.5}, 'run': {'src': 'riflerun', 'w': 'mocap'},
              'aim': {'src': 'rifleaim', 'range': [0, 6], 'pingpong': 2.0, 'w': 'mocap', 'stab': 0.7},
              'attack': {'src': 'rifleaim', 'hold': 2, 'len': 0.42, 'w': 'mocap', 'stab': 0.8, 'kick': 0.03, 'kickRot': 4, 'loop': False}}
-        c.update(deaths('chest')); return c
+        kneel(c); c.update(deaths('chest')); return c
     if style == 'shoulder':
         c = {'idle': {'src': 'idle', 'pitch': 14, 'stab': 0.4}, 'walk': {'src': 'riflewalk', 'stab': 0.85}, 'run': {'src': 'riflerun', 'stab': 0.3, 'pitch': 10},
              'aim': {'src': 'rifleaim', 'range': [0, 6], 'pingpong': 2.0, 'stab': 0.95},
              'attack': {'src': 'rifleaim', 'hold': 2, 'len': 0.5, 'stab': 0.95, 'kick': 0.1, 'kickRot': 5, 'kickChest': 5, 'loop': False}}
-        c.update(deaths('chest')); return c
+        kneel(c); c.update(deaths('chest')); return c
     if style == 'pistol':
         ov = {'src': 'idle', 'bones': ['Shoulder.L', 'UpperArm.L', 'LowerArm.L', 'Hand.L']}
         c = {'idle': {'src': 'idle', 'posture': IDLEP}, 'walk': {'src': 'walking'}, 'run': {'src': 'running'},
              'aim': {'src': 'pistol', 'range': [72, 96], 'pingpong': 2.0, 'fwd': ['Weapon'], 'overlay': ov},
              'attack': {'src': 'pistol', 'hold': 84, 'len': 0.36, 'fwd': ['Weapon'], 'kick': 0.03, 'kickRot': 14, 'kickChest': 2, 'loop': False, 'overlay': ov}}
-        c.update(deaths()); return c
+        kneel(c); c.update(deaths()); return c
     # hand-held styles (melee, staff, unarmed casters, bow, throw)
     A = {'melee': {'src': 'melee', 'range': [5, 55], 'loop': False}, 'combo': {'src': 'combo', 'loop': False},
          'hammer': {'src': 'hammer', 'loop': False}, 'reap': {'src': 'reap', 'range': [60, 130], 'loop': False},

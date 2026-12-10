@@ -126,6 +126,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 3.0,
+   "kneel": 2.0,
+   "kneelfire": 0.42,
    "run": 0.5,
    "walk": 3.25
   },
@@ -183,6 +185,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
+   "kneel": 2.0,
+   "kneelfire": 0.38,
    "run": 0.67,
    "walk": 3.0
   },
@@ -679,6 +683,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 3.0,
+   "kneel": 2.0,
+   "kneelfire": 0.42,
    "run": 0.5,
    "walk": 3.25
   },
@@ -1008,6 +1014,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 3.0,
+   "kneel": 2.0,
+   "kneelfire": 0.42,
    "run": 0.83,
    "walk": 1.12
   },
@@ -1122,6 +1130,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
+   "kneel": 2.0,
+   "kneelfire": 0.38,
    "run": 0.83,
    "walk": 2.79
   },
@@ -1219,6 +1229,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
+   "kneel": 2.0,
+   "kneelfire": 0.5,
    "run": 0.5,
    "walk": 2.79
   },
@@ -1610,6 +1622,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 3.0,
+   "kneel": 2.0,
+   "kneelfire": 0.42,
    "run": 0.5,
    "walk": 3.25
   },
@@ -1667,6 +1681,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
+   "kneel": 2.0,
+   "kneelfire": 0.5,
    "run": 0.5,
    "walk": 3.25
   },
@@ -1724,6 +1740,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 3.0,
+   "kneel": 2.0,
+   "kneelfire": 0.42,
    "run": 0.5,
    "walk": 3.25
   },
@@ -2130,6 +2148,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 3.0,
+   "kneel": 2.0,
+   "kneelfire": 0.42,
    "run": 0.67,
    "walk": 1.12
   },
@@ -2244,6 +2264,8 @@
    "death2": 2.67,
    "hit": 3.0,
    "idle": 4.0,
+   "kneel": 2.0,
+   "kneelfire": 0.5,
    "run": 0.5,
    "walk": 3.25
   },

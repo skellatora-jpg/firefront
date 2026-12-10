@@ -35,7 +35,7 @@ class View {
     const A = this.V.R.assets; const info = A.unitInfo(this.key); const m = info ? A.getUnit(this.key) : null;
     if (m) {
       if (this.obj) this.root.remove(this.obj); this.obj = A.clone(m); this.model = m; this.info = info; this.root.add(this.obj); this.h = info.height || 1.8;
-      this.mixer = new THREE.AnimationMixer(this.obj); this.actions = {}; for (const k in m.clips) { const a = this.mixer.clipAction(m.clips[k]); this.actions[k] = a; if (['attack', 'hit', 'death', 'death2', 'melee', 'throw'].includes(k)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } }
+      this.mixer = new THREE.AnimationMixer(this.obj); this.actions = {}; for (const k in m.clips) { const a = this.mixer.clipAction(m.clips[k]); this.actions[k] = a; if (['attack', 'kneelfire', 'hit', 'death', 'death2', 'melee', 'throw'].includes(k)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } }
       this.nodes = {}; this.bones = {}; this.obj.traverse(o => { const n = norm(o.name); if (o.isBone) this.bones[n] = o; this.nodes[n] = o; if (o.isSkinnedMesh) o.frustumCulled = false; });
       this.turret = this.nodes.turret || null; this.rotors = Object.keys(this.nodes).filter(k => k.startsWith('rotor')).map(k => this.nodes[k]); this.wheels = Object.keys(this.nodes).filter(k => k.startsWith('wheel')).map(k => this.nodes[k]);
       if (!m.stride) m.stride = measureStride(this.obj, m, this.bones, this.h);
@@ -43,7 +43,7 @@ class View {
     } else if (!this.obj) { this.obj = placeholder(this.u.def, this.u.side); this.root.add(this.obj); this.h = 1.7; this.waiting = !!info; }
   }
   play(name, fade = 0.18, ts = 1) {
-    if (!this.actions) return; let a = this.actions[name]; if (!a) { const alt = { run: 'walk', aim: 'idle', death2: 'death', hit: null, melee: 'attack', throw: 'attack' }[name]; if (alt) { name = alt; a = this.actions[alt]; } } if (!a) return;
+    if (!this.actions) return; let a = this.actions[name]; if (!a) { const alt = { run: 'walk', aim: 'idle', kneel: 'aim', kneelfire: 'attack', death2: 'death', hit: null, melee: 'attack', throw: 'attack' }[name]; if (alt) { name = alt; a = this.actions[alt]; } } if (!a) return;
     if (this.cur === a) { a.timeScale = ts; return; }
     a.reset(); a.timeScale = ts; a.setEffectiveWeight(1); a.play(); if (this.cur && fade > 0) a.crossFadeFrom(this.cur, fade, false); else if (this.cur) this.cur.stop(); this.cur = a; this.curName = name;
   }
@@ -76,18 +76,19 @@ class View {
     if (this.mixer) {
       const sc = this.h / 1.8; const atk = u.atkT > this.atkPrev + 0.01 || this.fireEvt; this.atkPrev = u.atkT || 0; this.fireEvt = false;
       const a = this.actions; const dur = n => (a[n] ? a[n].getClip().duration : 1);
-      if (atk && a.attack) { this.cur = this.cur === a.attack ? null : this.cur; if (!this.cur) a.attack.stop(); this.play('attack', 0.06, Math.max(1, dur('attack') / Math.max(0.25, (u.def.rof || 1) * 0.95))); this.busy = dur('attack') / (this.cur ? this.cur.timeScale : 1) * 0.92; }
+      const kn = u.stance === 'kneel' && a.kneel; const an = kn && a.kneelfire ? 'kneelfire' : 'attack';
+      if (atk && a[an]) { this.cur = this.cur === a[an] ? null : this.cur; if (!this.cur) a[an].stop(); this.play(an, kn ? 0.1 : 0.06, Math.max(1, dur(an) / Math.max(0.25, (u.def.rof || 1) * 0.95))); this.busy = dur(an) / (this.cur ? this.cur.timeScale : 1) * 0.92; }
       else if (this.busy > 0) this.busy -= dt;
       else if (this.spd > 0.35 && (u.moving !== false || this.spd > 1)) {
         // playback rate from the clip's measured stride (metres per cycle) so feet plant instead of sliding
         const st = this.model && this.model.stride || {}; const wv = st.walk || 1.45 * sc / dur('walk'), rv = a.run ? st.run || 2.6 * sc / dur('run') : 0;
         // pick the gait whose natural pace is closest: a slow tactical walk is sped up rather than swapped for a sprint
         const run = a.run && rv > wv * 1.15 && this.spd > wv * 2.2 && this.spd > rv * 0.55; const n = run ? 'run' : 'walk'; this.play(n, 0.2, clamp(this.spd / (run ? rv : wv), 0.3, 4.5)); }
-      else if (engaging && a.aim) this.play('aim', 0.2); else this.play('idle', 0.28);
+      else if (kn) this.play('kneel', 0.3); else if (engaging && a.aim) this.play('aim', 0.2); else this.play('idle', 0.28);
       if (this.vis) { this.mixer.update(dt); this.aimPose(); }
     }
     // status pose tweaks
-    const pinned = u.pinned || (u.squad && u.squad.pinned) || u.state === 'pinned'; const crouch = pinned ? 0.74 : 1; this.cr = lerp(this.cr || 1, crouch, 1 - Math.exp(-dt * 6)); if (this.obj && !u.def.vehicle) this.obj.scale.y = this.cr;
+    const pinned = u.pinned || (u.squad && u.squad.pinned) || u.state === 'pinned'; const crouch = pinned && !(this.actions && this.actions.kneel) ? 0.86 : 1; this.cr = lerp(this.cr || 1, crouch, 1 - Math.exp(-dt * 6)); if (this.obj && !u.def.vehicle) this.obj.scale.y = this.cr;
     if (u.hitT > 0 && this.obj) { const k = Math.sin(u.hitT * 40) * 0.03; this.obj.rotation.x = k; } else if (this.obj) this.obj.rotation.x = 0;
     this.obj.visible = !this.hidden;
   }

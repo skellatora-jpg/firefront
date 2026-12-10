@@ -63,6 +63,28 @@
    "inplace": false,
    "loop": false,
    "hscale": 0.45
+  },
+  "kneel": {
+   "src": "rifleaim",
+   "range": [
+    0,
+    6
+   ],
+   "pingpong": 2.0,
+   "w": "mocap",
+   "stab": 0.7,
+   "kneel": true
+  },
+  "kneelfire": {
+   "src": "rifleaim",
+   "hold": 2,
+   "len": 0.42,
+   "w": "mocap",
+   "stab": 0.8,
+   "kick": 0.02,
+   "kickRot": 2,
+   "loop": false,
+   "kneel": true
   }
  },
  "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/pyre.blend",

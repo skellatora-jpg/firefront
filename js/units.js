@@ -105,6 +105,17 @@ class Unit {
     this.cover = c.v > 0 && mv ? c.v * 0.4 : c.v; this.coverKind = c.kind; this.coverDir = c.dir;
     this.garrison = W.type(this.x, this.y) === T.FLOOR ? g.buildingAt(this.x, this.y) : null;
     this.rangeMul = d.range < 45 ? 1 : 1 + 0.08 * W.elevAt(this.x, this.y) + (this.garrison && this.garrison.tall ? 0.1 : 0);
+    // stance in cover: kneel behind low cover, stand (or kneel, by temperament) behind tall cover, stand at a trench fire step / window
+    let want = null; const pinned = this.squad.pinned || this.supp > 70;
+    const settled = this.spd < 20 && (!this.goal || U.dist(this.x, this.y, this.goal[0], this.goal[1]) < 16);
+    if (d.range >= 45 && settled && !this.possessed && !this.squad.def.big) {
+      if (this.garrison || this.coverKind === 'trench') want = 'stand';
+      else if (this.cover >= 0.2 && this.coverKind === 'heavy') want = ((this.id * 37) % 100) < 45 ? 'stand' : 'kneel';
+      else if (this.cover >= 0.2 && this.coverKind === 'light') want = 'kneel';
+      else if (pinned) want = 'kneel';
+    }
+    if (want !== this.stance) { this.stanceT = (this.stanceT || 0) + 0.25; if (this.stanceT > (want ? 0.5 : 0.25) || this.spd > 30) { this.stance = want; this.stanceT = 0; } } else this.stanceT = 0;
+    if (this.stance === 'kneel' && this.coverKind === 'light') this.cover = Math.min(0.5, this.cover + 0.08); // smaller target behind low cover
   }
   canSee(tr) {
     const g = this.g;

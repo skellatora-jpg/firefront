@@ -57,6 +57,49 @@
     ]
    }
   },
+  "kneel": {
+   "src": "pistol",
+   "range": [
+    72,
+    96
+   ],
+   "pingpong": 2.0,
+   "fwd": [
+    "Weapon"
+   ],
+   "overlay": {
+    "src": "idle",
+    "bones": [
+     "Shoulder.L",
+     "UpperArm.L",
+     "LowerArm.L",
+     "Hand.L"
+    ]
+   },
+   "kneel": true
+  },
+  "kneelfire": {
+   "src": "pistol",
+   "hold": 84,
+   "len": 0.36,
+   "fwd": [
+    "Weapon"
+   ],
+   "kick": 0.03,
+   "kickRot": 14,
+   "kickChest": 2,
+   "loop": false,
+   "overlay": {
+    "src": "idle",
+    "bones": [
+     "Shoulder.L",
+     "UpperArm.L",
+     "LowerArm.L",
+     "Hand.L"
+    ]
+   },
+   "kneel": true
+  },
   "hit": {
    "src": "hit",
    "w": "free",
