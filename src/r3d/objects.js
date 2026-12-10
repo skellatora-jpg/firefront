@@ -10,10 +10,10 @@ export class WorldObjects {
   // ---------- props (instanced per model mesh) ----------
   buildProps() {
     const A = this.R.assets, g = this.g, T = this.R.terrain; const byFile = new Map(); let missing = false;
-    g.props.forEach((p, i) => { const info = A.man.props[p.k]; if (!info) return; const files = info.files || [info.file]; const f = files[(p.seed || i) % files.length]; if (A.models[f] === undefined) { A.load(f); missing = true; return; } if (!A.models[f]) return; if (!byFile.has(f)) byFile.set(f, []); byFile.get(f).push(i); });
+    g.props.forEach((p, i) => { const info = A.man.props[p.k]; if (!info) return; const files = info.files || [info.file]; const f = files[(p.seed || i) % files.length]; if (A.models[f] === undefined) { A.load(f); missing = true; return; } if (!A.models[f]) return; const ck = f + '|' + Math.floor(p.x / 768) + '|' + Math.floor(p.y / 768); if (!byFile.has(ck)) byFile.set(ck, []); byFile.get(ck).push(i); });
     if (missing) return false; this.propInst = [];
-    for (const [f, idxs] of byFile) {
-      const m = A.models[f]; m.scene.updateMatrixWorld(true); const parts = []; m.scene.traverse(o => { if (o.isMesh) parts.push(o); });
+    for (const [ck, idxs] of byFile) {
+      const f = ck.split('|')[0]; const m = A.models[f]; m.scene.updateMatrixWorld(true); const parts = []; m.scene.traverse(o => { if (o.isMesh) parts.push(o); });
       const meshes = parts.map(o => { const im = new THREE.InstancedMesh(o.geometry, o.material, idxs.length); im.castShadow = true; im.receiveShadow = true; im.userData.local = o.matrixWorld.clone(); this.group.add(im); return im; });
       this.propInst.push({ idxs, meshes, state: idxs.map(() => -1) });
     }

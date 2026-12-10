@@ -99,7 +99,7 @@ class View {
     // status pose tweaks
     const pinned = u.pinned || (u.squad && u.squad.pinned) || u.state === 'pinned'; const crouch = pinned && !(this.actions && this.actions.kneel) ? 0.86 : 1; this.cr = lerp(this.cr || 1, crouch, 1 - Math.exp(-dt * 6)); if (this.obj && !u.def.vehicle) this.obj.scale.y = this.cr;
     if (u.hitT > 0 && this.obj) { const k = Math.sin(u.hitT * 40) * 0.03; this.obj.rotation.x = k; } else if (this.obj) this.obj.rotation.x = 0;
-    this.obj.visible = !this.hidden;
+    this.obj.visible = !this.hidden && this.vis !== false;
   }
   // procedural upper-body aim: split a world-space yaw (twist) and pitch over the spine chain after the clip pose
   aimPose() {
@@ -120,7 +120,7 @@ class View {
   }
   updateDead(dt, T) {
     this.deadT += dt; const R = this.V.R;
-    if (this.rag) this.rag.update(dt); else if (this.mixer && this.vis) this.mixer.update(dt);
+    if (this.rag) this.rag.update(dt); else if (this.mixer && this.vis) this.mixer.update(dt); if (this.obj && !this.rag) this.obj.visible = this.vis !== false;
     if (!this.rag && this.vel && this.deadT < 1.2) { const k = Math.exp(-dt * 3); this.root.position.x += this.vel.x * dt * 0.5; this.root.position.z += this.vel.z * dt * 0.5; this.vel.multiplyScalar(k); this.root.position.y = T.groundAt(this.root.position.x, this.root.position.z); }
     if (this.fall) { const f = this.fall; const gy = T.groundAt(this.root.position.x, this.root.position.z); const wy = this.root.position.y + this.obj.position.y; const base = this.info && this.info.hover ? this.info.hover : 5; if (!f.hit) { f.vy -= 9.8 * dt; this.obj.position.y += f.vy * dt; this.obj.rotation.z += f.spin * dt; this.obj.rotation.x += f.spin * 0.6 * dt; this.root.position.x += this.vel.x * dt; this.root.position.z += this.vel.z * dt; if (this.obj.position.y <= -base + 0.4 + (gy - this.root.position.y)) { f.hit = true; this.obj.position.y = -base + 0.4; R.fx.explosion(this.root.position.x / PX, this.root.position.z / PX, 60, 0xffaa40, true); R.shake(0.35); } if (Math.random() < dt * 30) R.fx.smoke(this.root.position.x, wy + base, this.root.position.z, 1.2, 0x222222); } }
     if (this.wreck && this.deadT < this.linger - 6 && Math.random() < dt * 5) R.fx.smoke(this.root.position.x + (Math.random() - 0.5), this.root.position.y + 1.2 + (this.fall ? 0 : 0), this.root.position.z + (Math.random() - 0.5), 1.0, 0x1a1a1a, 2.5);

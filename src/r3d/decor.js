@@ -199,11 +199,12 @@ export class Decor {
     (this.mats = this.mats || []).push(m); this.matCache.set(key, m); return m;
   }
   instance(out, K) {
-    for (const [, e] of out) {
+    const chunks = []; for (const [, e] of out) { const cells = new Map(); e.list.forEach((q, i) => { q._i = i; const ck = Math.floor(q.x / 48) + ',' + Math.floor(q.z / 48); if (!cells.has(ck)) cells.set(ck, []); cells.get(ck).push(q); }); for (const list of cells.values()) chunks.push({ nd: e.nd, L: e.L, list, total: e.list.length }); }
+    for (const e of chunks) {
       const { nd, L, list } = e; const meshes = nd.parts.map(p => { const im = new THREE.InstancedMesh(p.geo, this.material(p.mat, L, K), list.length); im.castShadow = !!L.shadow; im.receiveShadow = true; im.userData.shared = true; im.userData.local = p.local; im.userData.key = nd.key; this.group.add(im); this.meshes.push(im); return im; });
       list.forEach((q, i) => {
         _o.position.set(q.x, q.y, q.z); _o.rotation.set(q.tilt, q.rot, q.tilt * 0.7); _o.scale.setScalar(q.s); _o.updateMatrix();
-        const v = 0.86 + hash2(i, list.length, 5) * 0.28; _c.setRGB(v, v, v * (0.96 + hash2(i, 3, 9) * 0.08));
+        const v = 0.86 + hash2(q._i, e.total, 5) * 0.28; _c.setRGB(v, v, v * (0.96 + hash2(q._i, 3, 9) * 0.08));
         for (const im of meshes) { _m.multiplyMatrices(_o.matrix, im.userData.local); im.setMatrixAt(i, _m); im.setColorAt(i, _c); }
         if (q.blast) this.soft.push({ x: q.x, z: q.z, i, meshes });
       });
