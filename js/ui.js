@@ -10,7 +10,7 @@ const UI = {
   game: null, bg: null, powerArm: -1, keys: {}, last: 0, lane: -1, stance: 'assault', thumbs: {}, toastQ: [], dirty: true,
   init() {
     { const em = document.getElementById('embers'); if (em) for (let i = 0; i < 46; i++) { const e = document.createElement('i'); e.style.left = (8 + Math.random() * 84) + '%'; e.style.setProperty('--dx', ((Math.random() - 0.5) * 120) + 'px'); e.style.animationDuration = (2.6 + Math.random() * 3.4) + 's'; e.style.animationDelay = (-Math.random() * 6) + 's'; const s = 2 + Math.random() * 3; e.style.width = e.style.height = s + 'px'; em.appendChild(e); } }
-    this.settings = Object.assign({ quality: 'medium', sens: 1, edge: false, voice: true, director: true }, U.store.get('settings3d', {}));
+    this.settings = Object.assign({ quality: 'medium', sens: 1, edge: false, voice: true, director: true, numkeys: 'buy' }, U.store.get('settings3d', {}));
     this.canvas = $('#game'); R3D.quality = this.settings.quality; R3D.init(this.canvas, $('#ov'));
     addEventListener('resize', () => { R3D.resize(); for (const p of this.portraits || []) if (p) p.mv.resize(); if (this.codexMV) this.codexMV.resize(); });
     this.bindInput(); this.buildMenus(); this.thumbMV = new R3D.ModelViewer(R3D, $('#thumb'), { mode: 'full', spin: 0, yaw: 0.5 });
@@ -130,6 +130,7 @@ const UI = {
     row('Commander voices', seg([[true, 'On'], [false, 'Off']], S.voice, v => { S.voice = v; A.voice = v; Audio.save(); this.saveSettings(); }));
     row('Mouse sensitivity (first person)', range(S.sens, v => { S.sens = v; this.saveSettings(); }, 0.3, 2.5, 0.1));
     row('Edge scrolling', seg([[true, 'On'], [false, 'Off']], S.edge, v => { S.edge = v; this.saveSettings(); }));
+    row('Number keys', seg([['buy', 'Deploy units'], ['groups', 'Control groups']], S.numkeys, v => { S.numkeys = v; this.saveSettings(); }));
     row('AI vs AI camera director', seg([[true, 'On'], [false, 'Off']], S.director, v => { S.director = v; this.saveSettings(); }));
   },
   // ---------- starting / ending ----------
@@ -138,7 +139,7 @@ const UI = {
     $('#ld-title').textContent = opt.mission ? opt.mission.title : `${FACTIONS[opt.sides[0].faction].short} vs ${FACTIONS[opt.sides[1].faction].short} · ${MAPS.find(m => m.id === opt.map)?.name}`; $('#ld-tip').textContent = U.pick(TIPS); $('#ld-emb').innerHTML = EMBLEMS.img(opt.sides[0].faction, 'lemb') + '<span>VS</span>' + EMBLEMS.img(opt.sides[1].faction, 'lemb');
     setTimeout(() => {
       let g; try { g = new Game(opt, null, this); } catch (e) { console.error(e); this.loading = false; $('#loading').classList.remove('on'); this.toast('Could not start the battle: ' + e.message, 'bad'); this.show('scr-main'); return; }
-      this.game = g; window.G = g; R3D.setGame(g); this.lane = -1; this.stance = 'assault'; this.powerArm = -1; g.selected = null;
+      this.game = g; window.G = g; R3D.setGame(g); this.lane = -1; this.stance = 'assault'; this.powerArm = -1; g.selected = null; this.grpSig = null; if ($('#cgroups')) $('#cgroups').innerHTML = '';
       R3D.assets.preloadGame(g, p => { $('#ld-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
         try { const fs = g.sides.map(S => S.faction); Audio.Voice.preload(fs.flatMap(f => ['leader_' + f].concat(Object.keys(VOICELINES).filter(k => k.startsWith(f + '_'))))); } catch (e) { } this.loading = false; $('#loading').classList.remove('on'); $('#hud').classList.add('on'); document.body.classList.remove('menu'); $('#end').classList.remove('on'); this.buildHUD();
         const h = g.hq[opt.aivai ? 0 : 0]; R3D.cam.dist = 44; R3D.cam.pitch = 0.9; R3D.cam.yaw = 0; R3D.camFocus(h.x + 380, h.y, true);
@@ -202,7 +203,7 @@ const UI = {
     // mission objectives
     const sc = g.script; const objs = sc && sc.objectives ? sc.objectives.filter(o => o.state !== 'hidden') : null; const sig = objs ? objs.map(o => o.id + o.state + (o.progress || '')).join('|') : (g.missionText || '');
     if (sig !== this.objSig) { this.objSig = sig; $('#objectives').innerHTML = objs && objs.length ? '<h4>Objectives</h4>' + objs.map(o => `<div class="o ${o.optional ? 'opt' : ''} ${o.state}">${o.text}${o.progress ? `<small>${o.progress}</small>` : ''}</div>`).join('') : g.missionText ? `<div class="o">${g.missionText}</div>` : ''; }
-    this.updateSel(); this.drawMinimap();
+    this.updateSel(); this.drawGroups(); this.drawMinimap();
     $('#speed').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === g.speed && !g.paused));
   },
   laneT(l, o) { const P = l.pts; if (!P || P.length < 2) return 0.5; let best = 0, bd = 1e18, acc = 0, tot = 0; for (let i = 0; i < P.length - 1; i++) tot += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); for (let i = 0; i < P.length - 1; i++) { const [ax, ay] = P[i], [bx, by] = P[i + 1]; const L = Math.hypot(bx - ax, by - ay) || 1; let t = ((o.x - ax) * (bx - ax) + (o.y - ay) * (by - ay)) / (L * L); t = Math.max(0, Math.min(1, t)); const d = Math.hypot(o.x - ax - (bx - ax) * t, o.y - ay - (by - ay) * t); if (d < bd) { bd = d; best = (acc + t * L) / tot; } acc += L; } return best; },
@@ -251,6 +252,7 @@ const UI = {
     if (!fp) for (const ob of g.objectives) { R3D.project(ob.x, ob.y, 7.4, o); if (!o.vis) continue; c.font = '600 12px Bahnschrift, Oswald, sans-serif'; c.fillStyle = 'rgba(0,0,0,.65)'; const tw = c.measureText(ob.name || '').width + 10; c.fillRect(o.x - tw / 2, o.y - 13, tw, 17); c.fillStyle = ob.owner === 0 ? '#9ad0ff' : ob.owner === 1 ? '#ffa090' : '#eee'; c.fillText(ob.name || '', o.x, o.y); }
     if (this.powerArm >= 0 && this.mouse && this.game) { const p = FACTIONS[g.sides[0].faction].powers[this.powerArm]; const [wx, wy] = R3D.screenToWorld(this.mouse.x, this.mouse.y); c.strokeStyle = '#ffd040'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; R3D.project(wx + Math.cos(a) * p.radius, wy + Math.sin(a) * p.radius, 0.2, o); i ? c.lineTo(o.x, o.y) : c.moveTo(o.x, o.y); } c.stroke(); }
     if (!fp && g.selection) { c.lineWidth = 1.5; c.setLineDash([6, 5]); const a = {}, b = {}; for (const sq of g.selection) { const o2 = sq.order; if (!sq.alive || sq.side !== 0 || !o2 || !o2.manual || o2.type === 'defend') continue; const [cx, cy] = sq.center(); const tx = o2.target ? (o2.target.units ? o2.target.center()[0] : o2.target.x) : o2.x, ty = o2.target ? (o2.target.units ? o2.target.center()[1] : o2.target.y) : o2.y; R3D.project(cx, cy, 0.3, a); R3D.project(tx, ty, 0.3, b); if (!a.vis || !b.vis) continue; c.strokeStyle = o2.type === 'attack' ? 'rgba(255,80,60,.8)' : o2.type === 'amove' ? 'rgba(255,150,60,.8)' : 'rgba(255,224,96,.75)'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.beginPath(); c.arc(b.x, b.y, 4, 0, 7); c.stroke(); } c.setLineDash([]); }
+    if (!fp && g.groups) { const tag = new Map(); for (const n in g.groups) for (const sq of g.groups[n]) if (sq.alive) tag.set(sq, (tag.get(sq) || '') + n); c.font = '700 10px Bahnschrift, Oswald, sans-serif'; for (const [sq, t] of tag) { const L = sq.units.find(u => u.alive); const v = L && R3D.units.view(L); if (!v || !v.vis) continue; R3D.projectY(L.x, L.y, v.root.position.y + v.h + 1.1 + (L.def.fly ? (v.info && v.info.hover || 0) : 0), o); if (!o.vis) continue; const w = c.measureText(t).width + 6; c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(o.x - w / 2, o.y - 30, w, 12); c.fillStyle = '#ffd040'; c.fillText(t, o.x, o.y - 20.5); } c.font = '600 11px Bahnschrift, Oswald, sans-serif'; }
     if (this.amoveArm && this.mouse) { c.strokeStyle = '#ff9040'; c.lineWidth = 2; const m = this.mouse; c.beginPath(); c.arc(m.x, m.y, 12, 0, 7); c.moveTo(m.x - 18, m.y); c.lineTo(m.x + 18, m.y); c.moveTo(m.x, m.y - 18); c.lineTo(m.x, m.y + 18); c.stroke(); c.fillStyle = '#ff9040'; c.fillText('ATTACK-MOVE', m.x, m.y + 32); }
     if (this.dragBox) { const b = this.dragBox; c.fillStyle = 'rgba(255,208,64,.08)'; c.fillRect(Math.min(b.x0, b.x1), Math.min(b.y0, b.y1), Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0)); c.lineWidth = 1.5; c.strokeStyle = '#ffd040'; c.strokeRect(Math.min(b.x0, b.x1), Math.min(b.y0, b.y1), Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0)); }
   },
@@ -327,6 +329,25 @@ const UI = {
     else { g.commandMove(sel, wx, wy, amove); for (const s of sel) R3D.fx.ring(s.order.x, s.order.y, 4, 24, amove ? 0xff9040 : 0xffe060, 0.5); }
     if (typeof VoiceLines !== 'undefined') VoiceLines.order(g, sel[0]); this.selSig = ''; this.click(); return true;
   },
+  setGroup(n, add) {
+    const g = this.game, sel = this.mySel(); if (!g) return; g.groups = g.groups || {};
+    if (!sel.length) { if (!add) { delete g.groups[n]; this.toast(`Group ${n} cleared`); } this.drawGroups(); return; }
+    const cur = add ? (g.groups[n] || []).filter(s => s.alive) : []; for (const s of sel) if (!cur.includes(s)) cur.push(s);
+    g.groups[n] = cur; this.toast(`Group ${n}: ${cur.length} squad${cur.length > 1 ? 's' : ''}`); this.click(); this.drawGroups();
+  },
+  recallGroup(n) {
+    const g = this.game; const L = g && g.groups && (g.groups[n] || []).filter(s => s.alive && s.units.some(u => u.alive)); if (!L || !L.length) return;
+    g.groups[n] = L; const now = performance.now();
+    if (this.lastGroup && this.lastGroup.n === n && now - this.lastGroup.t < 450) { let x = 0, y = 0; for (const s of L) { const c = s.center(); x += c[0]; y += c[1]; } R3D.camFocus(x / L.length, y / L.length); this.manualT = 6; }
+    this.lastGroup = { n, t: now }; this.setSel(L); this.click(); this.drawGroups();
+  },
+  drawGroups() {
+    const g = this.game, el = $('#cgroups'); if (!el || !g) return; const G = g.groups || {}; const sel = g.selection || [];
+    const sig = Object.keys(G).map(n => n + ':' + G[n].filter(s => s.alive).length + (G[n].length && G[n].every(s => sel.includes(s)) ? '*' : '')).join(',');
+    if (sig === this.grpSig) return; this.grpSig = sig;
+    el.innerHTML = Object.keys(G).filter(n => G[n].some(s => s.alive)).map(n => { const L = G[n].filter(s => s.alive); const men = L.reduce((a, s) => a + s.units.filter(u => u.alive).length, 0); return `<button data-grp="${n}" class="${L.every(s => sel.includes(s)) ? 'on' : ''}" title="${L.map(s => s.def.name).join(', ')}"><b>${n}</b>${men}</button>`; }).join('');
+    el.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => this.recallGroup(+b.dataset.grp));
+  },
   // ---------- input ----------
   bindInput() {
     const cv = this.canvas; const fpA = () => R3D.fp && R3D.fp.active;
@@ -334,7 +355,13 @@ const UI = {
       const k = e.key.toLowerCase(); if (e.target && e.target.tagName === 'INPUT') return; this.keys[k] = true; const g = this.game;
       if (fpA()) { R3D.fp.keys[k] = true; if (k === 'f' || k === 'escape') { R3D.fp.exit(); e.preventDefault(); } else if (k >= '1' && k <= '3') R3D.fp.ability(+k - 1); else if (k === ' ') e.preventDefault(); return; }
       if (!g) return; const pv = !g.opt.aivai;
-      if (k >= '1' && k <= '9' && pv) { const u = FACTIONS[g.sides[0].faction].units[+k - 1]; if (u) this.buy(u); }
+      const dg = /^(Digit|Numpad)([1-9])$/.exec(e.code || ''); const num = dg ? +dg[2] : 0;
+      if (num && pv) {
+        const mod = e.ctrlKey || e.metaKey, rts = this.settings.numkeys === 'groups';
+        if (mod) { this.setGroup(num, e.shiftKey); e.preventDefault(); }
+        else if (rts ? !e.altKey : e.shiftKey) { this.recallGroup(num); e.preventDefault(); }
+        else { const u = FACTIONS[g.sides[0].faction].units[num - 1]; if (u) this.buy(u); if (e.altKey) e.preventDefault(); }
+      }
       if ((k === 'q' || k === 'e') && pv) this.powerArm = this.powerArm === 'qe'.indexOf(k) ? -1 : 'qe'.indexOf(k);
       if (k === 'f') { const u = g.selUnit && g.selUnit.alive ? g.selUnit : g.selected && g.selected.units.find(x => x.alive); if (u) this.possess(u); }
       if (k === 'r' && pv && g.retreatSquad) { const L = this.mySel(); for (const s of L) g.retreatSquad(s); }

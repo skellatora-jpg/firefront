@@ -157,3 +157,5 @@ body.fp #top,body.fp .por,body.fp #bottom,body.fp #objectives{display:none}
 .cs-root.black .cs-fade{opacity:1}
 .cs-root.titled .cs-sub{opacity:0}
 .brief-cs{margin-left:8px}
+
+#cgroups{display:flex;gap:3px;margin-bottom:4px;min-height:0}#cgroups:empty{display:none}#cgroups button{flex:0 0 auto;padding:1px 6px;font-size:11px;line-height:16px}#cgroups button b{color:var(--gold,#ffd040);margin-right:4px}#cgroups button.on{border-color:#ffd040;color:#fff}
