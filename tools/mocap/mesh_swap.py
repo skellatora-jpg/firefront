@@ -23,7 +23,9 @@ def imp(path):
 old = imp(PROC)
 arm = next(o for o in old if o.type == 'ARMATURE')
 arm.data.pose_position = 'REST'; bpy.context.view_layer.update()
-oldm = [o for o in old if o.type == 'MESH']
+oldm = [o for o in old if o.type == 'MESH' and (o.parent == arm or any(m.type == 'ARMATURE' for m in o.modifiers))]
+for o in old:
+    if o.type == 'MESH' and o not in oldm: bpy.data.objects.remove(o, do_unlink=True)
 
 def wbbox(objs):
     dg = bpy.context.evaluated_depsgraph_get(); lo = Vector((1e9,) * 3); hi = Vector((-1e9,) * 3)
@@ -59,9 +61,9 @@ src = bpy.data.objects.new('src', src_me); sc.collection.objects.link(src)
 for g in groups: src.vertex_groups.new(name=g)
 
 # ---- import + fit Meshy mesh
-new = [o for o in imp(MESHY) if o.type == 'MESH']
+new = [o for o in imp(MESHY) if o.type == 'MESH' and o.users_collection and o.users_collection[0].name != 'glTF_not_exported']
 for o in new:
-    o.parent = None
+    mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw
 bpy.ops.object.select_all(action='DESELECT')
 for o in new: o.select_set(True)
 bpy.context.view_layer.objects.active = new[0]
@@ -85,16 +87,49 @@ for g in groups: nm.vertex_groups.new(name=g)
 dt = nm.modifiers.new('dt', 'DATA_TRANSFER'); dt.object = src; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
 dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
 bpy.ops.object.modifier_apply(modifier='dt')
+pivots = {}
 for r in CFG.get('regions', []):
-    gi = nm.vertex_groups[r['bone']].index; hit = 0
+    gi = nm.vertex_groups[r['bone']].index; hit = 0; sel = []
     for v in nm.data.vertices:
         p = v.co
         if not (r.get('zmin', -1e9) <= p.z <= r.get('zmax', 1e9)): continue
         if not (r.get('ymin', -1e9) <= p.y <= r.get('ymax', 1e9)) or not (r.get('xmin', -1e9) <= p.x <= r.get('xmax', 1e9)): continue
         if 'rmax' in r and math.hypot(p.x - r.get('cx', 0), p.y - r.get('cy', 0)) > r['rmax']: continue
         for g in v.groups: g.weight = 0.0
-        nm.vertex_groups[r['bone']].add([v.index], 1.0, 'REPLACE'); hit += 1
+        nm.vertex_groups[r['bone']].add([v.index], 1.0, 'REPLACE'); hit += 1; sel.append(p.copy())
     print('region', r['bone'], hit)
+    if r.get('pivot') and sel:   # move the bone so it rotates about the centre of its new geometry
+        c = Vector([(min(q[i] for q in sel) + max(q[i] for q in sel)) / 2 for i in range(3)])
+        if r.get('pivot') == 'top': c.z = min(q.z for q in sel)
+        pivots[r['bone']] = c
+# smooth weight transitions (avoids shards where a limb of the new mesh straddles two procedural bones)
+if CFG.get('smooth', 3):
+    bpy.ops.object.select_all(action='DESELECT'); nm.select_set(True); bpy.context.view_layer.objects.active = nm
+    bpy.ops.object.mode_set(mode='WEIGHT_PAINT')
+    bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=CFG.get('smooth', 3))
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for r in CFG.get('regions', []):   # re-pin rigid regions after smoothing
+        for v in nm.data.vertices:
+            p = v.co
+            if r.get('zmin', -1e9) <= p.z <= r.get('zmax', 1e9) and r.get('ymin', -1e9) <= p.y <= r.get('ymax', 1e9) and r.get('xmin', -1e9) <= p.x <= r.get('xmax', 1e9) and ('rmax' not in r or math.hypot(p.x - r.get('cx', 0), p.y - r.get('cy', 0)) <= r['rmax']):
+                for g in v.groups: g.weight = 0.0
+                nm.vertex_groups[r['bone']].add([v.index], 1.0, 'REPLACE')
+# weld weights of vertices that share a position (UV-seam splits) so seams don't open when deformed
+from mathutils import kdtree
+kd = kdtree.KDTree(len(nm.data.vertices))
+for v in nm.data.vertices: kd.insert(v.co, v.index)
+kd.balance(); done = set(); vg = nm.vertex_groups
+for v in nm.data.vertices:
+    if v.index in done: continue
+    grp = [i for (_, i, _) in kd.find_range(v.co, 1e-5)]
+    if len(grp) < 2: continue
+    acc = {}
+    for i in grp:
+        done.add(i)
+        for g in nm.data.vertices[i].groups: acc[g.group] = acc.get(g.group, 0) + g.weight / len(grp)
+    for i in grp:
+        for g in nm.data.vertices[i].groups: g.weight = 0.0
+        for gi, w in acc.items(): vg[gi].add([i], w, 'REPLACE')
 # normalise
 for v in nm.data.vertices:
     t = sum(g.weight for g in v.groups)
@@ -118,7 +153,20 @@ for m in nm.data.materials:
 # ---- swap
 for o in oldm: bpy.data.objects.remove(o, do_unlink=True)
 bpy.data.objects.remove(src, do_unlink=True)
+if pivots:
+    bpy.ops.object.select_all(action='DESELECT'); arm.select_set(True); bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='EDIT'); inv = arm.matrix_world.inverted()
+    for bn, c in pivots.items():
+        eb = arm.data.edit_bones[bn]; d = inv @ c - eb.head; eb.head += d; eb.tail += d; print('pivot', bn, [round(x, 2) for x in c])
+    bpy.ops.object.mode_set(mode='OBJECT')
 nm.parent = arm; ma = nm.modifiers.new('Armature', 'ARMATURE'); ma.object = arm
+if 'muzzleAuto' in CFG:   # muzzle at the front-most vertex inside a box (proc rest space)
+    r = CFG['muzzleAuto']; best = None
+    for v in nm.data.vertices:
+        p = v.co
+        if r.get('zmin', -1e9) <= p.z <= r.get('zmax', 1e9) and r.get('xmin', -1e9) <= p.x <= r.get('xmax', 1e9) and r.get('ymin', -1e9) <= p.y <= r.get('ymax', 1e9):
+            if best is None or p.y < best.y: best = p.copy()
+    if best is not None: CFG['muzzle'] = [best.x, best.y - 0.05, best.z]; print('muzzle', [round(x, 2) for x in best])
 if 'muzzle' in CFG:
     mz = bpy.data.objects.get('muzzle')
     if mz:
@@ -130,7 +178,9 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_animations=T
 
 if PREV:   # quick workbench preview: front-3/4 + side, rest and mid-attack
     arm.data.pose_position = 'REST'
-    sc.render.engine = 'BLENDER_WORKBENCH'; sc.display.shading.color_type = 'TEXTURE'; sc.display.shading.light = 'STUDIO'
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.cycles.use_denoising = False; sc.cycles.device = 'CPU'
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .52, .55, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 1.2
+    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 4; sun.rotation_euler = (0.7, 0.2, -0.6); sc.collection.objects.link(sun)
     sc.render.resolution_x, sc.render.resolution_y = 512, 512; sc.render.film_transparent = False
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
     ctr = (lo0 + hi0) / 2; R = max(d0) * 1.6
@@ -141,3 +191,13 @@ if PREV:   # quick workbench preview: front-3/4 + side, rest and mid-attack
         cam.location = ctr + Vector((R * math.cos(E) * math.sin(A), -R * math.cos(E) * math.cos(A), R * math.sin(E)))
         cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
         sc.render.filepath = f'{base}_{i}.png'; bpy.ops.render.render(write_still=True)
+    arm.data.pose_position = 'POSE'; A = math.radians(-30); E = math.radians(15)
+    cam.location = ctr + Vector((R * math.cos(E) * math.sin(A), -R * math.cos(E) * math.cos(A), R * math.sin(E)))
+    cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    if arm.animation_data is None: arm.animation_data_create()
+    for tr in arm.animation_data.nla_tracks: tr.mute = True
+    for j, (cn, f) in enumerate((('walk', .3), ('attack', .45), ('death', 1.0))):
+        act = next((x for x in bpy.data.actions if x.name.split('_')[0] == cn), None) or next((x for x in bpy.data.actions if x.name.startswith(cn)), None)
+        if not act: continue
+        arm.animation_data.action = act; fr = act.frame_range; sc.frame_set(int(fr[0] + (fr[1] - fr[0]) * f))
+        sc.render.filepath = f'{base}_{3 + j}.png'; bpy.ops.render.render(write_still=True)

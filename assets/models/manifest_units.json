@@ -90,7 +90,8 @@
    "rotor"
   ],
   "radius": 0.5,
-  "tris": 868
+  "source": "meshy-swap",
+  "tris": 15000
  },
  "alien_exo": {
   "bones": {
@@ -290,15 +291,16 @@
   "hover": 6.0,
   "kind": "aircraft",
   "muzzle": [
-   0.0,
-   4.9,
-   -0.0
+   0.08,
+   5.41,
+   2.75
   ],
   "nodes": [
    "rotor"
   ],
   "radius": 3.3,
-  "tris": 1752
+  "source": "meshy-swap",
+  "tris": 24000
  },
  "demon_archfiend": {
   "bones": {
@@ -407,7 +409,8 @@
   ],
   "nodes": [],
   "radius": 2.4,
-  "tris": 4528
+  "source": "meshy-swap",
+  "tris": 22000
  },
  "demon_brute": {
   "bones": {
@@ -771,15 +774,16 @@
   "hover": 1.5,
   "kind": "aircraft",
   "muzzle": [
-   0.0,
-   1.12,
-   3.95
+   -0.0,
+   3.09,
+   3.55
   ],
   "nodes": [
    "turret"
   ],
   "radius": 2.4,
-  "tris": 1304
+  "source": "meshy-swap",
+  "tris": 24000
  },
  "elf_starseer": {
   "bones": {
@@ -1157,16 +1161,17 @@
   "hover": 3.4,
   "kind": "aircraft",
   "muzzle": [
-   0.0,
-   3.28,
-   1.65
+   -0.0,
+   3.38,
+   0.84
   ],
   "nodes": [
    "rotor",
    "rotor.T"
   ],
   "radius": 1.6,
-  "tris": 1392
+  "source": "meshy-swap",
+  "tris": 24000
  },
  "goblin_rokkit": {
   "bones": {
@@ -1432,7 +1437,8 @@
    "barrel"
   ],
   "radius": 2.2,
-  "tris": 3276
+  "source": "meshy-swap",
+  "tris": 23999
  },
  "human_commissar": {
   "bones": {
@@ -1792,26 +1798,28 @@
   },
   "eye": [
    0.0,
-   5.4,
-   2.4
+   5.48,
+   2.88
   ],
   "file": "human_vulture.glb",
   "fireAt": 0.2,
-  "height": 6.0,
+  "height": 6.2,
   "hover": 5.0,
   "kind": "aircraft",
   "muzzle": [
-   0.0,
-   4.34,
-   3.3
+   0.14,
+   4.95,
+   2.74
   ],
   "nodes": [
    "rotor.L",
    "rotor.R",
    "turret"
   ],
-  "radius": 2.8,
-  "tris": 2120
+  "radius": 3.36,
+  "source": "meshy-swap",
+  "swapScale": 1.2,
+  "tris": 23999
  },
  "reptile_basilisk": {
   "bones": {
@@ -2256,7 +2264,8 @@
   ],
   "nodes": [],
   "radius": 0.39,
-  "tris": 2356
+  "source": "meshy-swap",
+  "tris": 16000
  },
  "slime_bulwark": {
   "bones": {
@@ -2280,22 +2289,24 @@
   },
   "eye": [
    0.0,
-   0.945,
-   0.787
+   1.228,
+   1.023
   ],
   "file": "slime_bulwark.glb",
   "fireAt": 0.5,
-  "height": 1.35,
+  "height": 1.76,
   "hover": 0.0,
   "kind": "slime",
   "muzzle": [
    0.0,
-   0.81,
-   0.938
+   1.053,
+   1.219
   ],
   "nodes": [],
-  "radius": 1.31,
-  "tris": 2960
+  "radius": 1.7,
+  "source": "meshy-swap",
+  "swapScale": 1.3,
+  "tris": 18000
  },
  "slime_colossus": {
   "bones": {
@@ -2319,22 +2330,24 @@
   },
   "eye": [
    0.0,
-   2.52,
-   1.814
+   2.898,
+   2.086
   ],
   "file": "slime_colossus.glb",
   "fireAt": 0.5,
-  "height": 3.6,
+  "height": 4.14,
   "hover": 0.0,
   "kind": "slime",
   "muzzle": [
    0.0,
-   2.16,
-   2.174
+   2.484,
+   2.5
   ],
   "nodes": [],
-  "radius": 3.02,
-  "tris": 3396
+  "radius": 3.47,
+  "source": "meshy-swap",
+  "swapScale": 1.15,
+  "tris": 21999
  },
  "slime_jelly": {
   "bones": {
@@ -2371,7 +2384,8 @@
   ],
   "nodes": [],
   "radius": 0.54,
-  "tris": 1080
+  "source": "meshy-swap",
+  "tris": 18000
  },
  "slime_nucleusmind": {
   "bones": {
@@ -2395,22 +2409,24 @@
   },
   "eye": [
    0.0,
-   1.232,
-   0.706
+   1.478,
+   0.847
   ],
   "file": "slime_nucleusmind.glb",
   "fireAt": 0.45,
-  "height": 2.32,
+  "height": 2.78,
   "hover": 0.0,
   "kind": "slime",
   "muzzle": [
    0.0,
-   1.056,
-   0.866
+   1.267,
+   1.039
   ],
   "nodes": [],
-  "radius": 1.18,
-  "tris": 3096
+  "radius": 1.42,
+  "source": "meshy-swap",
+  "swapScale": 1.2,
+  "tris": 18000
  },
  "slime_spitter": {
   "bones": {
@@ -2445,7 +2461,8 @@
   ],
   "nodes": [],
   "radius": 0.59,
-  "tris": 2632
+  "source": "meshy-swap",
+  "tris": 17999
  },
  "spirit_banshee": {
   "bones": {
@@ -2577,43 +2594,45 @@
    "ShoulderL": "Shoulder.L",
    "ShoulderR": "Shoulder.R",
    "Spine": "Spine",
-   "Tail1": "Tail1",
-   "Tail2": "Tail2",
-   "Tail3": "Tail3",
+   "Spine1": "Spine1",
+   "ToeL": "Toe.L",
+   "ToeR": "Toe.R",
    "UpperArmL": "UpperArm.L",
    "UpperArmR": "UpperArm.R",
    "UpperLegL": "UpperLeg.L",
-   "UpperLegR": "UpperLeg.R"
+   "UpperLegR": "UpperLeg.R",
+   "Weapon": "Weapon"
   },
   "clips": {
-   "aim": 1.6,
-   "attack": 0.9,
-   "death": 1.3,
-   "death2": 1.1,
-   "hit": 0.3,
-   "idle": 3.0,
-   "run": 0.9,
-   "walk": 1.3
+   "aim": 1.67,
+   "attack": 1.38,
+   "death": 3.5,
+   "death2": 2.67,
+   "hit": 3.0,
+   "idle": 4.0,
+   "run": 1.67,
+   "walk": 1.67
   },
   "eye": [
-   -0.008,
-   2.084,
-   0.189
+   0.0,
+   2.14,
+   0.072
   ],
   "file": "spirit_lantern.glb",
   "fireAt": 0.5,
-  "height": 2.35,
-  "hover": 0.33,
+  "height": 2.3,
+  "hover": 0.35,
   "kind": "spirit",
   "muzzle": [
-   -0.294,
-   1.514,
-   0.452
+   -0.412,
+   1.817,
+   1.215
   ],
   "nodes": [],
-  "radius": 0.33,
+  "radius": 0.7,
+  "source": "meshy-tpose",
   "style": "lantern",
-  "tris": 2298
+  "tris": 18769
  },
  "spirit_reaper": {
   "bones": {
@@ -2769,6 +2788,7 @@
   ],
   "nodes": [],
   "radius": 0.32,
-  "tris": 780
+  "source": "meshy-swap",
+  "tris": 15000
  }
 }
