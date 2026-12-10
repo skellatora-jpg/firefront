@@ -161,7 +161,7 @@ const FACTIONS = {
       taunt: ['You are mostly water. Like us.', 'Join us.']
     },
     units: [
-      { id: 'blobling', name: 'Blobling Swarm', tier: 1, cost: 90, squad: 8, hp: 35, armor: 'light', speed: 50, range: 22, dmg: 6, rof: 0.6, dtype: 'acid', proj: 'melee', snd: 'splat', acc: 0.9, role: 'assault', morale: 100, size: 5, fearless: true, regen: 1,
+      { id: 'blobling', name: 'Blobling Swarm', tier: 1, cost: 90, squad: 8, hp: 35, armor: 'light', speed: 56, range: 22, dmg: 6, rof: 0.6, dtype: 'acid', proj: 'melee', snd: 'splat', acc: 0.9, role: 'assault', morale: 100, size: 5, fearless: true, regen: 1,
         desc: 'Small bouncing acid-slimes. They pour forward in endless waves and wear down armour.', strong: 'Swamping lines, cheap numbers', weak: 'Flame, blast weapons',
         art: { kind: 'blob', sub: 'small', c1: '#8ae84a', glow: '#d0ff40' } },
       { id: 'spitter', name: 'Acid Spitters', tier: 1, cost: 140, squad: 5, hp: 60, armor: 'light', speed: 40, range: 240, dmg: 14, rof: 2.0, dtype: 'acid', proj: 'glob', snd: 'acid', acc: 0.75, aoe: 26, role: 'line', morale: 100, size: 7, fearless: true, regen: 1.5, corrode: true,
@@ -515,5 +515,5 @@ function abilitiesFor(d) {
 }
 for (const k of FACTION_KEYS) for (const u of FACTIONS[k].units) { u.pop = u.pop || (u.hero ? 3 : Math.max(1, Math.round(u.cost / 70))); u.abilities = u.abilities || abilitiesFor(u); }
 // ---------- balance pass (tools/simtest.js matrix): per-faction scale on unit hp and damage ----------
-const BALANCE = { human: 1.05, elf: 1.1, slime: 0.95, demon: 0.95, reptile: 1.3, goblin: 1.05, spirit: 0.76, alien: 1.08 };
+const BALANCE = { human: 1.05, elf: 1.07, slime: 1.03, demon: 0.95, reptile: 1.3, goblin: 1.05, spirit: 0.76, alien: 1.08 };
 for (const k of FACTION_KEYS) { const m = BALANCE[k] || 1; if (m !== 1) for (const u of FACTIONS[k].units) { u.hp = Math.round(u.hp * m); if (u.dmg) u.dmg = +(u.dmg * m).toFixed(2); if (u.mdmg) u.mdmg = +(u.mdmg * m).toFixed(2); } }
