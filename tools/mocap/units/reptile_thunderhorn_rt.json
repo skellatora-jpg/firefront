@@ -1,0 +1,67 @@
+{
+ "rig": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/reptile_thunderhorn.blend",
+ "out": "/tmp/claude-0/s/570087963266/scratchpad/regen/b/out/reptile_thunderhorn.glb",
+ "style": "shoulder",
+ "clips": {
+  "idle": {
+   "src": "idle",
+   "pitch": 14,
+   "stab": 0.4
+  },
+  "walk": {
+   "src": "riflewalk",
+   "stab": 0.85
+  },
+  "run": {
+   "src": "riflerun",
+   "stab": 0.3,
+   "pitch": 10
+  },
+  "aim": {
+   "src": "rifleaim",
+   "range": [
+    0,
+    6
+   ],
+   "pingpong": 2.0,
+   "stab": 0.95
+  },
+  "attack": {
+   "src": "rifleaim",
+   "hold": 2,
+   "len": 0.5,
+   "stab": 0.95,
+   "kick": 0.1,
+   "kickRot": 5,
+   "kickChest": 5,
+   "loop": false
+  },
+  "hit": {
+   "src": "hit",
+   "w": "chest",
+   "ground": "clamp",
+   "loop": false
+  },
+  "death": {
+   "src": "deathback",
+   "w": "chest",
+   "release": 0.3,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.7
+  },
+  "death2": {
+   "src": "blown",
+   "w": "chest",
+   "release": 0.2,
+   "ground": "clamp",
+   "inplace": false,
+   "loop": false,
+   "hscale": 0.45
+  }
+ },
+ "contact": -0.1,
+ "sx": 0.09,
+ "sz": 0.02
+}

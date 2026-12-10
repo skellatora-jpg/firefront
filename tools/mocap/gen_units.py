@@ -28,6 +28,7 @@ W = {
  'ringstaff': dict(grip=[0.08, 0.0], muzzle=[-0.42, 0.0]),
  'kiteshield': dict(grip=[0.0, 0.0], muzzle=[0.0, 0.0], gy=0.09),
  'roundshield': dict(grip=[0.0, 0.0], muzzle=[0.0, 0.0], gy=0.09),
+ 'lanternpole': dict(grip=[0.18, 0.0], muzzle=[-0.464, -0.055]),
 }
 def wp(name, scale, bone='Weapon', hand='R', hold='gun', **kw):
     d = dict(bone=bone, hand=hand, glb=WD % name, scale=scale, hold=hold); d.update({k: v for k, v in W[name].items()}); d.update(kw)
@@ -90,27 +91,34 @@ unit('reptile_scaleguard', 2.12, [wp('spear', 2.2, hold='staff'), wp('roundshiel
 unit('reptile_raptor', 1.93, [wp('macuahuitl', 0.9, hold='sword'), wp('macuahuitl', 0.9, bone='Weapon2', hand='L', hold='sword')], atk='combo', istyle='dual')
 unit('reptile_basilisk', 1.84, [], atk='throw', muzzleHand='R', istyle='throw')
 unit('reptile_sunpriest', 2.23, [wp('sunstaff', 2.0, hold='staff')], atk='cast', skirt=0.8, istyle='staff')
+unit('reptile_thunderhorn', 4.4, [wp('rokkit', 2.9)], 'shoulder', contact=-0.1, sx=0.09, sz=0.02, istyle='shoulder')
 unit('reptile_drake', 1.87, [wp('spear', 2.2, hold='staff')], atk='melee', fly=True, hover=2.6, armflap=[58, 20, 1.8, -10], legBend=[20, 50, 15], istyle='spear')
 # ---------------- goblins ----------------
 unit('goblin_grot', 1.25, [wp('scrappistol', 0.36)], 'pistol', istyle='pistol')
 unit('goblin_boomstick', 1.61, [wp('shotgun', 0.95)], 'rifle2h', gunBack=0.12, istyle='rifle')
 unit('goblin_rokkit', 1.52, [wp('rokkit', 1.2)], 'shoulder', contact=-0.1, sx=0.09, sz=0.02, istyle='shoulder')
 unit('goblin_sneaky', 1.33, [wp('dagger', 0.5, hold='sword'), wp('dagger', 0.5, bone='Weapon2', hand='L', hold='sword')], atk='combo', skirt=0.7, istyle='dual')
+unit('goblin_stikk', 1.25, [], atk='throw', muzzleHand='R', istyle='throw', rig='rig_goblin_grot')
 unit('goblin_boss', 2.5, [wp('choppa', 1.4, hold='sword')], atk='hammer', posture=[6, -2], istyle='melee')
 # ---------------- aliens ----------------
 unit('alien_infil', 1.58, [wp('plasmapistol', 0.42)], 'pistol', istyle='pistol')
 unit('alien_exo', 2.3, [wp('plasmacannon', 1.15)], 'rifle2h', gunBack=0.15, istyle='hip')
+unit('alien_adept', 1.72, [], atk='cast', muzzleHand='R', istyle='cast', rig='rig_alien_infil')
 unit('alien_overseer', 2.33, [wp('ringstaff', 1.8, hold='staff')], atk='cast', skirt=1.0, istyle='staff')
 # ---------------- spirits ----------------
 unit('spirit_revenant', 2.02, [wp('ghostsword', 1.1, hold='sword'), wp('kiteshield', 0.8, bone='Weapon2', hand='L', hold='shield')], atk='melee', istyle='melee', kind='spirit')
 unit('spirit_reaper', 2.2, [wp('scythe', 2.3, hold='staff')], atk='reap', hover=0.45, skirt=1.0, fly=True, legBend=[10, 25, 10], istyle='two', kind='spirit')
 unit('spirit_banshee', 1.84, [], atk='cast', fly=True, hover=1.0, skirt=1.0, legBend=[12, 30, 30], muzzleHand='R', istyle='cast', kind='spirit')
+unit('spirit_hollow', 6.9, [wp('ghostsword', 3.6, hold='sword')], atk='hammer', posture=[6, -2], istyle='melee', kind='spirit')
+unit('spirit_lantern', 1.95, [wp('lanternpole', 2.0, hold='staff')], atk='cast', fly=True, hover=0.35, skirt=1.0, legBend=[10, 25, 15], istyle='lantern', kind='spirit')
+# ---------------- humans (bodies from the earlier human pass) ----------------
+unit('human_grenadier', 1.84, [], atk='throw', muzzleHand='R', istyle='throw', rig='guard_rig')
 
 BUILD_KEYS = ('tail', 'wings', 'muzzleHand')
 RT_KEYS = ('armflap', 'gunBack', 'skirt', 'posture', 'hover', 'flap', 'legBend', 'contact', 'sx', 'sz', 'tailAmp')
 def write(key):
     u = U[key]; kw = u['kw']
-    b = dict(rig=f'{R}/dl/rig_{key}.glb', out=f'{R}/b/{key}.blend', height=u['h'], weapons=u['weapons'])
+    b = dict(rig=f"{R}/dl/{kw.get('rig', 'rig_' + key)}.glb", out=f'{R}/b/{key}.blend', height=u['h'], weapons=u['weapons'])
     for k in BUILD_KEYS:
         if k in kw: b[k] = kw[k]
     rs = 'hand' if u['style'] in ('hand', 'pistol') else u['style']
