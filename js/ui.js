@@ -139,7 +139,7 @@ const UI = {
     $('#ld-title').textContent = opt.mission ? opt.mission.title : `${FACTIONS[opt.sides[0].faction].short} vs ${FACTIONS[opt.sides[1].faction].short} · ${MAPS.find(m => m.id === opt.map)?.name}`; $('#ld-tip').textContent = U.pick(TIPS); $('#ld-emb').innerHTML = EMBLEMS.img(opt.sides[0].faction, 'lemb') + '<span>VS</span>' + EMBLEMS.img(opt.sides[1].faction, 'lemb');
     setTimeout(() => {
       let g; try { g = new Game(opt, null, this); } catch (e) { console.error(e); this.loading = false; $('#loading').classList.remove('on'); this.toast('Could not start the battle: ' + e.message, 'bad'); this.show('scr-main'); return; }
-      this.game = g; window.G = g; R3D.setGame(g); this.lane = -1; this.stance = 'assault'; this.powerArm = -1; g.selected = null; this.grpSig = null; if ($('#cgroups')) $('#cgroups').innerHTML = '';
+      this.game = g; window.G = g; R3D.setGame(g); this.lane = -1; this.stance = 'assault'; this.powerArm = -1; g.selected = null; this.grpSig = null; this.nudges = 0; this.nudgeT = -99; this.lastBuyT = 0; if ($('#cgroups')) $('#cgroups').innerHTML = '';
       R3D.assets.preloadGame(g, p => { $('#ld-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
         try { const fs = g.sides.map(S => S.faction); Audio.Voice.preload(fs.flatMap(f => ['leader_' + f].concat(Object.keys(VOICELINES).filter(k => k.startsWith(f + '_'))))); } catch (e) { } this.loading = false; $('#loading').classList.remove('on'); $('#hud').classList.add('on'); document.body.classList.remove('menu'); $('#end').classList.remove('on'); this.buildHUD();
         const h = g.hq[opt.aivai ? 0 : 0]; R3D.cam.dist = 44; R3D.cam.pitch = 0.9; R3D.cam.yaw = 0; R3D.camFocus(h.x + 380, h.y, true);
@@ -184,13 +184,16 @@ const UI = {
   unitTip(u) { const P = typeof PROJ !== 'undefined' ? PROJ[u.proj] : null; return `<b>${u.name}</b> <small>T${u.tier} · ${u.cost} req${u.pop ? ' · ' + u.pop + ' pop' : ''}</small><br>${u.role || ''}<br><small>${u.squad} × ${u.hp} hp · ${(typeof ARMOR_NAMES !== 'undefined' && ARMOR_NAMES[u.armor]) || u.armor} · ${u.dmg} ${u.dtype} · range ${u.range}</small>${u.trait ? `<br><small>${u.trait}</small>` : ''}`; },
   buy(u) {
     const g = this.game; if (!g || g.opt.aivai) return; const opt = { lane: this.lane >= 0 ? this.lane : undefined, stance: this.stance };
-    const ok = g.buy(0, u, opt); if (ok) { this.click(); } else { const why = g.canBuy ? g.canBuy(0, u).reason : g.sides[0].lastFail; this.toast({ req: 'Not enough requisition.', locked: 'Research the next tier first.', pop: 'Population cap reached.', cap: 'Squad limit reached.', hero: 'That hero is already on the field.' }[why] || 'Cannot deploy that now.', 'bad'); }
+    const ok = g.buy(0, u, opt); if (ok) { this.click(); this.lastBuyT = g.time; } else { const why = g.canBuy ? g.canBuy(0, u).reason : g.sides[0].lastFail; this.toast({ req: 'Not enough requisition.', locked: 'Research the next tier first.', pop: 'Population cap reached.', cap: 'Squad limit reached.', hero: 'That hero is already on the field.' }[why] || 'Cannot deploy that now.', 'bad'); }
   },
   tip(html, anchor) { const t = $('#tip'); if (!html) { t.style.display = 'none'; return; } t.innerHTML = html; t.style.display = 'block'; const r = anchor.getBoundingClientRect(); const tw = t.offsetWidth, th = t.offsetHeight; t.style.left = Math.max(6, Math.min(innerWidth - tw - 6, r.left + r.width / 2 - tw / 2)) + 'px'; t.style.top = Math.max(6, r.top - th - 8) + 'px'; },
   updateHUD(dt) {
     const g = this.game, me = g.sides[0]; this.hudT = (this.hudT || 0) - dt; const fp = R3D.fp && R3D.fp.active;
     if (fp) this.fpHUD(dt);
     if (this.hudT > 0) return; this.hudT = 0.15;
+    // nudge a player who is banking requisition instead of deploying (max 3 times a battle)
+    if (!g.opt.aivai && !g.over && !fp && me.ai === false && (this.nudges || 0) < 3) { const F = FACTIONS[me.faction]; const cheap = Math.min(...F.units.filter(u => u.tier <= 1).map(u => u.cost));
+      if (me.req >= cheap * 3 && me.pop + 1 <= me.popCap && g.time > 20 && g.time - (this.lastBuyT || 0) > 30 && g.time - (this.nudgeT || -99) > 60) { this.nudgeT = g.time; this.nudges = (this.nudges || 0) + 1; this.toast(`${Math.round(me.req)} requisition unspent. Deploy squads with keys 1-8 or the cards below: reserves win no ground.`); } }
     for (const i of [0, 1]) { const S = g.sides[i]; const k = Math.max(0, S.tickets / S.maxTickets); const b = $('#tk' + i); b.querySelector('i').style.transform = `scaleX(${k})`; b.querySelector('b').textContent = Math.max(0, Math.round(S.tickets)); }
     $('#clock').innerHTML = `${U.fmtTime(g.time)}${g.escalation ? `<b>ESCALATION ${'I'.repeat(g.escalation)}</b>` : ''}`;
     (g.lanes || []).forEach((l, i) => { const d = this.laneEls[i]; if (!d) return; const f = l.front !== undefined ? l.front : 0.5; d.querySelector('i').style.width = (f * 100) + '%'; d.querySelector('s').style.left = (f * 100) + '%'; d.querySelectorAll('u').forEach(m => { const o = g.objectives[+m.dataset.o]; if (!o) return; const t = this.laneT(l, o); m.style.left = (t * 100) + '%'; m.className = o.owner === 0 ? 's0' : o.owner === 1 ? 's1' : ''; }); });

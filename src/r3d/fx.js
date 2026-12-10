@@ -81,12 +81,21 @@ export class FxSystem {
   beam(a, b, col, w = 0.12, life = 0.2, jag = 0) { const o = { a: a.clone(), b: b.clone(), col: col3(col, 2.5), w, life, max: life, jag }; if (jag) { o.pts = []; const n = Math.max(3, Math.ceil(a.distanceTo(b) / 1.6)); for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); if (i && i < n) p.add(_w.set((Math.random() - 0.5) * jag, (Math.random() - 0.5) * jag, (Math.random() - 0.5) * jag)); o.pts.push(p); } } if (this.beams.length < 80) this.beams.push(o); }
   simBeam(x1, y1, x2, y2, col, w, life, jag) { const T = this.R.terrain; let a, b; if (Math.abs(x1 - x2) < 40 && y2 - y1 > 250) { const gy = this.hAt(x2, y2); a = new THREE.Vector3(x2 * PX, gy + 60, y2 * PX - 4); b = new THREE.Vector3(x2 * PX, gy, y2 * PX); } else { a = new THREE.Vector3(x1 * PX, this.hAt(x1, y1) + 1.3, y1 * PX); b = new THREE.Vector3(x2 * PX, this.hAt(x2, y2) + 1.2, y2 * PX); } this.beam(a, b, col, Math.max(0.08, (w || 3) * PX * 1.6), life || 0.2, jag ? 0.9 : 0); if (jag) this.light(b.x, b.y + 1, b.z, col, 18, 0.15, 50); }
   explosion(px, py, rpx, col = 0xffaa40, big, h = 0) {
-    const x = px * PX, z = py * PX, r = Math.max(0.8, rpx * PX), y = this.hAt(px, py) + 0.3 + h; const n = clamp(Math.round(r * 5), 6, 34);
-    this.glow(x, y + r * 0.2, z, r * 2.6, 0xffffff, 0.1, 2.5); this.glow(x, y + r * 0.2, z, r * 3.2, col, 0.22, 2.5);
-    for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, e = Math.random() * 1.3, s = r * (1.2 + Math.random() * 2.2); this.fire(x, y, z, r * (0.35 + Math.random() * 0.45), i % 3 ? col : 0xfff0b0, 0.45 + r * 0.04, Math.cos(a) * Math.cos(e) * s, Math.sin(e) * s + r * 0.6, Math.sin(a) * Math.cos(e) * s); }
-    for (let i = 0; i < n * 0.7; i++) { const a = Math.random() * 6.28, d = Math.random() * r * 0.6; this.smoke(x + Math.cos(a) * d, y + Math.random() * r * 0.5, z + Math.sin(a) * d, r * (0.5 + Math.random() * 0.5), i % 2 ? 0x2a2622 : 0x4a443c, 1.6 + r * 0.25, 1 + r * 0.5, 0.55); }
-    this.spark(x, y, z, n, 0xffc060, 6 + r * 2, 0.6); this.chunks(x, y, z, Math.round(n * 0.6), 0x2a2018, 4 + r * 1.6, 0.1 + r * 0.02);
-    this.light(x, y + 1.2, z, col, 8 + r * 6, 0.3, 40 + r * 40); this.ring(px, py, rpx * 0.3, rpx * 1.5, 0xffffff, 0.3);
+    const x = px * PX, z = py * PX, r = Math.max(0.8, rpx * PX), gy = this.hAt(px, py), y = gy + 0.3 + h; const n = clamp(Math.round(r * 3.2), 5, 22);
+    // 1. flash: a white-hot core for a split second, then a tinted bloom
+    this.glow(x, y + r * 0.3, z, r * 1.1, 0xffffff, 0.06, 2.2); this.glow(x, y + r * 0.3, z, r * 2, col, 0.14, 1.4);
+    // 2. fireball: small, fast, short-lived licks of flame (orange to deep red, a few hot yellow), so it reads as fire rather than a cream blob
+    const hot = col3(0xffd27a, 2.0), mid = col3(col, 1.5), deep = col3(0xff4a12, 1.2);
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, e = 0.15 + Math.random() * 1.2, s = r * (0.7 + Math.random() * 1.5), c = i % 4 === 0 ? hot : i % 2 ? mid : deep; const sz = r * (0.22 + Math.random() * 0.3);
+      this.add.add({ x, y: y + r * 0.15, z, vx: Math.cos(a) * Math.cos(e) * s, vy: Math.sin(e) * s + r * 0.5, vz: Math.sin(a) * Math.cos(e) * s, life: (0.2 + r * 0.025) * (0.6 + Math.random() * 0.8), s0: sz, s1: sz * 1.6, ease: 1, r: c[0], g: c[1], b: c[2], a: 0.7, tex: 1, drag: 3, rot: Math.random() * 6, rv: (Math.random() - 0.5) * 3 }); }
+    // 3. smoke: dark, oily, fades in as the fire dies, rises and lingers (grim battlefield haze)
+    for (let i = 0; i < n * 0.9; i++) { const a = Math.random() * 6.28, d = Math.random() * r * 0.7; const c = col3(i % 3 ? 0x1e1b18 : 0x3a352f); const sz = r * (0.55 + Math.random() * 0.5);
+      this.alpha.add({ x: x + Math.cos(a) * d, y: y + Math.random() * r * 0.6, z: z + Math.sin(a) * d, vx: Math.cos(a) * r * 0.5 + this.wind, vy: 0.7 + r * 0.35 * (0.5 + Math.random()), vz: Math.sin(a) * r * 0.5, life: (2.2 + r * 0.35) * (0.7 + Math.random() * 0.6), s0: sz * 0.6, s1: sz * 2.6, r: c[0], g: c[1], b: c[2], a: 0.62, tex: 1, drag: 1.2, rot: Math.random() * 6, rv: (Math.random() - 0.5) * 0.5, fadeIn: 0.12 }); }
+    // 4. ground dust ring thrown outward, 5. sparks and debris
+    if (h < 1) { const dc = col3(0x6b604f); for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * 0.4, s = r * (1.6 + Math.random() * 1.2), sz = r * (0.35 + Math.random() * 0.25);
+      this.alpha.add({ x, y: gy + 0.2, z, vx: Math.cos(a) * s, vy: 0.3 + Math.random() * 0.6, vz: Math.sin(a) * s, life: 1.1 + Math.random() * 0.8, s0: sz, s1: sz * 2.4, r: dc[0], g: dc[1], b: dc[2], a: 0.4, tex: 1, drag: 2.4, rot: Math.random() * 6, fadeIn: 0.05 }); } }
+    this.spark(x, y, z, Math.round(n * 1.3), 0xffc060, 7 + r * 2.4, 0.55); this.chunks(x, y, z, Math.round(n * 0.7), 0x2a2018, 4 + r * 1.8, 0.1 + r * 0.02);
+    this.light(x, y + 1.2, z, col, 8 + r * 6, 0.32, 40 + r * 40); this.ring(px, py, rpx * 0.3, rpx * 1.4, 0xffe0b0, 0.25);
     const d = this.R.camera.position.distanceTo(_v.set(x, y, z)); this.R.shake(clamp(r * 1.4 / Math.max(6, d), 0, 0.5));
     if (h < 1) this.R.terrain.crater(px, py, rpx * 0.55, clamp(r * 0.09, 0.12, 0.45));
   }
