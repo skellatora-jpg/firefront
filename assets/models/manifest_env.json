@@ -1168,6 +1168,17 @@
     "shrub_c"
    ],
    "credit": "Poly Haven wild_rooibos_bush (CC0)"
+  },
+  "relics": {
+   "file": "env_relics.glb",
+   "nodes": [
+    "sand_walls",
+    "sand_wall",
+    "sand_arch",
+    "tower",
+    "hall",
+    "shrine"
+   ]
   }
  }
 }

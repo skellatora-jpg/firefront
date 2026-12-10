@@ -9,6 +9,8 @@ const LEAFY = [W('moss', 'leafy_a'), W('moss', 'leafy_b'), W('moss', 'leafy_c'),
 const MOUNDS = [W('moss', 'mound_a'), W('moss', 'mound_b'), W('moss', 'mound_c')];
 const ARCHES = [W('ruins', 'arch_a', 2), W('ruins', 'arch_b', 2), W('ruins', 'arch_c', 2), W('ruins', 'wall_a'), W('ruins', 'wall_b'), W('ruins', 'wall_c', 1.5)];
 const WALLS = [W('ruins', 'wall_a'), W('ruins', 'wall_b'), W('ruins', 'wall_c')];
+// hero ruins (uploaded relics pack): a few per map, far out in the border so they frame the field
+const RELIC = (side, items, n, d = [10, 24]) => ({ zone: 'border', side, d, n, items, s: [0.9, 1.1], r: 7, shadow: 1, face: 1 });
 const BOULDERS = [W('rocks', 'rock_a'), W('rocks', 'rock_b'), W('rocks', 'rock_c'), W('rocks', 'outcrop', 0.7)];
 const SMALLROCK = [W('rocks', 'rock_b'), W('rocks', 'rock_a', 0.5)];
 const STUMPS = [W('wood', 'stump_log'), W('wood', 'stump', 1.5), W('wood', 'snag'), W('wood', 'stump_small')];
@@ -19,6 +21,7 @@ const DRY = [W('shrub', 'shrub_a'), W('shrub', 'shrub_b'), W('shrub', 'shrub_c')
 // n = count, s = scale range, r = footprint radius (m), lane = min distance from lane lines (px), cl = clump size
 const KITS = {
   trenches: { tint: [0.8, 0.8, 0.74], layers: [
+    RELIC('n', [W('relics', 'tower')], 1, [12, 22]),
     { zone: 'border', side: 'n', d: [3, 18], n: 14, items: [W('wood', 'stump_log', 2), W('wood', 'stump', 2), W('ruins', 'wall_a'), W('ruins', 'wall_b'), W('rocks', 'rock_a'), W('rocks', 'rock_c')], s: [0.85, 1.15], r: 4, shadow: 1, face: 1 },
     { zone: 'border', side: 'ew', d: [5, 18], n: 8, items: [W('wood', 'stump_log'), W('wood', 'stump', 2), W('rocks', 'outcrop')], s: [0.8, 1.1], r: 4, shadow: 1 },
     { zone: 'border', side: 's', d: [2, 12], n: 12, items: [W('wood', 'stump', 1), W('wood', 'stump_small', 2), W('wood', 'snag', 2), W('rocks', 'rock_b')], s: [0.7, 1], r: 2.4, shadow: 1 },
@@ -27,10 +30,11 @@ const KITS = {
     { zone: 'field', n: 34, items: [W('wood', 'snag', 2), W('wood', 'stump_small', 2), W('wood', 'branch', 2)], s: [0.8, 1.2], r: 1.2, lane: 90, blast: 1, shadow: 1 },
     { zone: 'ring', n: 18, of: ['rock_a', 'rock_c', 'outcrop', 'wall_a', 'wall_b'], items: MOUNDS, s: [0.8, 1.3], r: 0.6, tint: [0.62, 0.66, 0.5] }] },
   grove: { tint: [0.92, 0.96, 0.9], cap: [0.24, 0.34, 0.12, 0.62], layers: [
+    RELIC('n', [W('relics', 'shrine', 2), W('relics', 'hall')], 2), RELIC('ew', [W('relics', 'shrine')], 1, [12, 20]),
     { zone: 'border', side: 'n', d: [3, 16], n: 12, items: ARCHES.concat([W('rocks', 'rock_a'), W('rocks', 'rock_c')]), s: [0.9, 1.15], r: 5, shadow: 1, face: 1 },
     { zone: 'border', side: 'ew', d: [5, 18], n: 8, items: [W('ruins', 'arch_c'), W('ruins', 'wall_b'), W('rocks', 'outcrop'), W('wood', 'stump_log')], s: [0.85, 1.1], r: 4.5, shadow: 1, face: 1 },
     { zone: 'border', side: 's', d: [2, 12], n: 10, items: [W('rocks', 'rock_b'), W('wood', 'stump'), W('wood', 'stump_log')], s: [0.7, 1], r: 3, shadow: 1 },
-    { zone: 'ring', n: 60, of: ['arch_a', 'arch_b', 'arch_c', 'wall_a', 'wall_b', 'wall_c', 'rock_a', 'rock_b', 'rock_c', 'outcrop', 'stump_log', 'stump'], items: LEAFY.concat(MOUNDS), s: [1.1, 1.8], r: 0.8, sway: 1 },
+    { zone: 'ring', n: 60, of: ['shrine', 'hall', 'arch_a', 'arch_b', 'arch_c', 'wall_a', 'wall_b', 'wall_c', 'rock_a', 'rock_b', 'rock_c', 'outcrop', 'stump_log', 'stump'], items: LEAFY.concat(MOUNDS), s: [1.1, 1.8], r: 0.8, sway: 1 },
     { zone: 'border', side: 'all', d: [0.3, 10], n: 34, cl: 4, items: LEAFY.concat(MOUNDS), s: [0.9, 1.4], r: 0.8, sway: 1 },
     { zone: 'wet', n: 16, cl: 4, items: REEDS, s: [0.75, 1.1], r: 0.6, sway: 1, blast: 1 },
     { zone: 'field', n: 46, cl: 3, items: LEAFY.concat(MOUNDS), s: [0.7, 1.15], r: 0.8, lane: 80, blast: 1, sway: 1 },
@@ -55,22 +59,26 @@ const KITS = {
     { zone: 'border', side: 's', d: [2, 12], n: 10, items: [W('rocks', 'rock_b'), W('wood', 'stump'), W('wood', 'stump_small'), W('wood', 'snag')], s: [0.7, 1], r: 2.6, shadow: 1 },
     { zone: 'field', n: 10, items: [W('wood', 'snag'), W('wood', 'stump_small')], s: [0.8, 1.1], r: 1.2, lane: 140, blast: 1, shadow: 1 }] },
   citadel: { tint: [0.9, 0.92, 0.98], cap: [0.9, 0.93, 0.98, 0.85], layers: [
+    RELIC('n', [W('relics', 'hall'), W('relics', 'shrine')], 2),
     { zone: 'border', side: 'n', d: [3, 16], n: 14, items: ARCHES.concat([W('rocks', 'rock_a')]), s: [0.95, 1.2], r: 5, shadow: 1, face: 1 },
     { zone: 'border', side: 'ew', d: [5, 18], n: 8, items: [W('ruins', 'arch_c'), W('ruins', 'wall_b'), W('rocks', 'outcrop'), W('rocks', 'rock_c')], s: [0.85, 1.1], r: 4.5, shadow: 1, face: 1 },
     { zone: 'border', side: 's', d: [2, 12], n: 9, items: [W('rocks', 'rock_b'), W('wood', 'stump'), W('ruins', 'wall_c', 0.5)], s: [0.6, 0.85], r: 3, shadow: 1, face: 1 }] },
   necropolis: { tint: [1.08, 0.96, 0.8], layers: [
+    RELIC('n', [W('relics', 'shrine'), W('relics', 'hall'), W('relics', 'sand_arch')], 3),
     { zone: 'border', side: 'n', d: [3, 16], n: 13, items: ARCHES.concat([W('rocks', 'outcrop')]), s: [0.95, 1.2], r: 5, shadow: 1, face: 1 },
     { zone: 'border', side: 'ew', d: [5, 18], n: 7, items: WALLS.concat(BOULDERS), s: [0.85, 1.1], r: 4.5, shadow: 1, face: 1 },
     { zone: 'border', side: 's', d: [2, 12], n: 9, items: [W('rocks', 'rock_b'), W('ruins', 'wall_c', 0.6), W('wood', 'snag')], s: [0.6, 0.9], r: 3, shadow: 1, face: 1 },
     { zone: 'border', side: 'all', d: [0.3, 10], n: 30, cl: 3, items: DRY, s: [0.8, 1.3], r: 0.8, sway: 1 },
     { zone: 'field', n: 26, items: DRY, s: [0.7, 1.1], r: 0.9, lane: 90, blast: 1, sway: 1 }] },
   canyon: { tint: [1.12, 0.92, 0.76], layers: [
+    RELIC('n', [W('relics', 'sand_walls'), W('relics', 'sand_arch', 1.5)], 2), RELIC('ew', [W('relics', 'sand_arch'), W('relics', 'sand_wall')], 2, [8, 20]),
     { zone: 'border', side: 'n', d: [3, 18], n: 14, items: BOULDERS.concat([W('rocks', 'outcrop', 1.5), W('wood', 'stump_log')]), s: [0.95, 1.35], r: 5, shadow: 1 },
     { zone: 'border', side: 'ew', d: [5, 18], n: 8, items: BOULDERS, s: [0.9, 1.3], r: 5, shadow: 1 },
     { zone: 'border', side: 's', d: [2, 12], n: 10, items: [W('rocks', 'rock_b'), W('wood', 'snag'), W('wood', 'stump')], s: [0.65, 0.95], r: 3, shadow: 1 },
     { zone: 'border', side: 'all', d: [0.3, 10], n: 30, cl: 3, items: DRY, s: [0.8, 1.3], r: 0.8, sway: 1 },
     { zone: 'field', n: 26, items: DRY, s: [0.7, 1.1], r: 0.9, lane: 90, blast: 1, sway: 1 }] },
   breach: { tint: [0.62, 0.55, 0.72], cap: [0.16, 0.08, 0.22, 0.55], layers: [
+    RELIC('n', [W('relics', 'tower')], 1, [12, 22]),
     { zone: 'border', side: 'n', d: [3, 18], n: 13, items: BOULDERS.concat([W('ruins', 'wall_b'), W('ruins', 'arch_c'), W('wood', 'stump_log')]), s: [0.9, 1.25], r: 5, shadow: 1, face: 1 },
     { zone: 'border', side: 'ew', d: [5, 18], n: 7, items: BOULDERS.concat([W('wood', 'stump')]), s: [0.85, 1.15], r: 4.5, shadow: 1 },
     { zone: 'border', side: 's', d: [2, 12], n: 10, items: [W('wood', 'stump'), W('wood', 'snag', 2), W('rocks', 'rock_b')], s: [0.7, 1], r: 2.6, shadow: 1 },
@@ -192,7 +200,7 @@ export class Decor {
   }
   instance(out, K) {
     for (const [, e] of out) {
-      const { nd, L, list } = e; const meshes = nd.parts.map(p => { const im = new THREE.InstancedMesh(p.geo, this.material(p.mat, L, K), list.length); im.castShadow = !!L.shadow; im.receiveShadow = true; im.userData.shared = true; im.userData.local = p.local; this.group.add(im); this.meshes.push(im); return im; });
+      const { nd, L, list } = e; const meshes = nd.parts.map(p => { const im = new THREE.InstancedMesh(p.geo, this.material(p.mat, L, K), list.length); im.castShadow = !!L.shadow; im.receiveShadow = true; im.userData.shared = true; im.userData.local = p.local; im.userData.key = nd.key; this.group.add(im); this.meshes.push(im); return im; });
       list.forEach((q, i) => {
         _o.position.set(q.x, q.y, q.z); _o.rotation.set(q.tilt, q.rot, q.tilt * 0.7); _o.scale.setScalar(q.s); _o.updateMatrix();
         const v = 0.86 + hash2(i, list.length, 5) * 0.28; _c.setRGB(v, v, v * (0.96 + hash2(i, 3, 9) * 0.08));
