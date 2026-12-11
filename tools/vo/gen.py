@@ -1,44 +1,62 @@
-# Render every voice line with Kokoro (Apache-2.0) + per-faction ffmpeg FX -> assets/vo/<speaker>/<hash>.mp3
-import json, sys, os, hashlib, subprocess, tempfile
-import soundfile as sf
-from kokoro_onnx import Kokoro
-D = os.path.dirname(os.path.abspath(__file__)); OUT = '/home/user/ironveil/assets/vo'
-lines = json.load(open(D + '/lines.json')); part, nparts = int(sys.argv[1]), int(sys.argv[2])
-K = Kokoro(D + '/m/kokoro-v1.0.onnx', D + '/m/voices-v1.0.bin')
-VL = json.load(open(D + '/vcfg.json'))   # speaker -> {g, pitch, rate} from the game data
-# faction: (male voices, female voices, base pitch, speed, fx chain)
-REV = 'aecho=0.8:0.6:40|75:0.18|0.1'
-FX = {
- 'human':   (['bm_george', 'am_onyx', 'bm_daniel', 'am_michael', 'am_eric', 'bm_lewis'], ['bf_emma', 'bf_isabella'], 1.0, 1.0, 'highpass=f=180,lowpass=f=5200,acompressor=threshold=0.1:ratio=4:attack=5:release=60,' + REV),
- 'elf':     (['bm_lewis', 'bm_fable', 'am_liam'], ['bf_isabella', 'af_aoede', 'bf_lily'], 1.03, 0.92, 'aecho=0.8:0.75:70|140|260:0.25|0.16|0.08,highpass=f=120'),
- 'slime':   (['am_onyx', 'am_echo', 'am_puck'], ['af_kore', 'af_river'], 0.78, 0.88, 'vibrato=f=6:d=0.25,flanger=delay=4:depth=3:speed=0.6,lowpass=f=4000,aecho=0.7:0.5:30:0.3'),
- 'demon':   (['am_fenrir', 'am_onyx', 'bm_george'], ['af_nicole', 'af_bella'], 0.76, 0.9, 'acrusher=bits=10:mix=0.25:mode=log,aecho=0.8:0.7:55|110:0.35|0.2,lowpass=f=6000,volume=1.4'),
- 'reptile': (['am_fenrir', 'am_echo', 'bm_daniel'], ['af_kore', 'bf_alice'], 0.88, 0.95, 'vibrato=f=11:d=0.12,aphaser=type=t:speed=0.4:decay=0.3,' + REV),
- 'goblin':  (['am_puck', 'am_echo', 'am_liam', 'am_eric'], ['af_sky', 'af_jessica'], 1.24, 1.12, 'acrusher=bits=11:mix=0.18:mode=log,highpass=f=220,lowpass=f=6500,acompressor=threshold=0.1:ratio=5'),
- 'spirit':  (['bm_fable', 'am_echo', 'bm_daniel'], ['bf_lily', 'af_river', 'af_nova'], 0.9, 0.86, 'highpass=f=260,tremolo=f=5:d=0.25,aecho=0.85:0.9:180|360|720:0.45|0.3|0.16'),
- 'alien':   (['am_echo', 'am_adam', 'am_liam'], ['af_nova', 'af_alloy'], 0.96, 0.95, "afftfilt=real='hypot(re,im)*cos(0.6*b)':imag='hypot(re,im)*sin(0.6*b)':win_size=256:overlap=0.75,aecho=0.6:0.5:20:0.4,highpass=f=150"),
-}
-LEADER = {'human': 'bf_emma', 'elf': 'bf_isabella', 'slime': 'am_onyx', 'demon': 'af_nicole', 'reptile': 'am_fenrir', 'goblin': 'am_fenrir', 'spirit': 'bm_george', 'alien': 'af_nova'}
-LEADER_P = {'human': 1.0, 'elf': 1.02, 'slime': 0.7, 'demon': 0.82, 'reptile': 0.85, 'goblin': 0.86, 'spirit': 0.82, 'alien': 0.9}
-def voice_for(sp, fac):
-    m, f, bp, spd, fx = FX[fac]; c = VL.get(sp, {})
-    if sp.startswith('leader_'):
-        v, p = LEADER[fac], LEADER_P[fac]
-        if fac == 'human': fx = 'acompressor=threshold=0.1:ratio=3,' + REV   # the colonel: clean, no radio
-        return v, p, spd * 0.95, fx
-    pool = f if c.get('g') == 'f' else m; h = int(hashlib.md5(sp.encode()).hexdigest(), 16)
-    v = pool[h % len(pool)]; p = bp * (0.86 + 0.14 * c.get('pitch', 1.0)); return v, p, spd * min(1.2, max(0.85, c.get('rate', 1.0))), fx
-os.makedirs(OUT, exist_ok=True); man = {}
+# Stage 2: render every voice line with Chatterbox (Resemble AI, MIT) cloning the speaker's designed reference
+# (refs.py) with per-category emotion exaggeration -> raw wav cache. Stage 3 is post.py (FX + mp3).
+#   python gen.py PART NPARTS [--only speakers] [--cats attack,death] [--lines F] [--keys F] [--force] [--take N]
+import json, sys, os, hashlib, time, argparse, random
+import numpy as np, soundfile as sf, torch
+import torch.nn.functional as F
+from voices import tts_text, exaggeration
+
+D = os.path.dirname(os.path.abspath(__file__))
+RAW = os.environ.get('VO_RAW', os.path.join(os.path.dirname(os.path.abspath(__file__)), '_cache', 'raw'))
+REFS = os.environ.get('VO_REFS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '_cache', 'refs'))
+ap = argparse.ArgumentParser(); ap.add_argument('part', type=int); ap.add_argument('nparts', type=int)
+ap.add_argument('--only'); ap.add_argument('--cats'); ap.add_argument('--limit', type=int); ap.add_argument('--force', action='store_true')
+ap.add_argument('--threads', type=int, default=int(os.environ.get('VO_THREADS', '2'))); ap.add_argument('--lines', default=D + '/lines.json')
+ap.add_argument('--keys', help='file with speaker|text keys to (re)render')
+ap.add_argument('--take', type=int, default=0, help='alternate take (different seed) for retries')
+a = ap.parse_args(); torch.set_num_threads(a.threads)
+from chatterbox.tts import ChatterboxTTS, punc_norm, drop_invalid_tokens
+from chatterbox.models.t3.modules.cond_enc import T3Cond
+
+lines = json.load(open(a.lines))
+only = set(a.only.split(',')) if a.only else None; cats = set(a.cats.split(',')) if a.cats else None
+keys = set(open(a.keys).read().splitlines()) if a.keys else None
+todo = []
 for i, L in enumerate(lines):
-    sp, fac, text = L['speaker'], L['faction'], L['text']; key = sp + '|' + text
-    fn = f"{sp}/{hashlib.md5(key.encode()).hexdigest()[:10]}.mp3"; man[key] = fn
-    if i % nparts != part or os.path.exists(f'{OUT}/{fn}'): continue
-    v, p, spd, fx = voice_for(sp, fac); os.makedirs(f'{OUT}/{sp}', exist_ok=True)
-    say = text if any(c in text for c in '.!?') else text + '.'
-    a, sr = K.create(say, voice=v, speed=spd, lang='en-gb' if v.startswith('b') else 'en-us')
-    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as t: sf.write(t.name, a, sr)
-    pf = f'asetrate={int(sr * p)},aresample={sr},atempo={1 / p:.4f},' if abs(p - 1) > 0.01 else ''
-    af = pf + fx + ',silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,apad=pad_dur=0.12,loudnorm=I=-16:TP=-1.5'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', t.name, '-af', af, '-ar', '24000', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '40k', f'{OUT}/{fn}'], check=True); os.unlink(t.name)
-    if i % 40 == part: print(part, i, sp, v, flush=True)
-if part == 0: json.dump(man, open(D + '/man.json', 'w'))
+    sp, text = L['speaker'], L['text']; key = sp + '|' + text
+    h = hashlib.md5(key.encode()).hexdigest()[:10]; out = f'{RAW}/{sp}/{h}.wav'
+    if i % a.nparts != a.part or (only and sp not in only) or (cats and L['cat'] not in cats) or (keys and key not in keys): continue
+    if os.path.exists(out) and not (a.force or keys): continue
+    todo.append((L, h, out))
+PRI = ['reptile', 'goblin', 'human', 'demon', 'elf', 'slime', 'spirit', 'alien']   # most-complained-about factions first
+todo.sort(key=lambda t: (PRI.index(t[0]['faction']), t[0]['speaker']))       # one conditioning per speaker
+if a.limit: todo = todo[:a.limit]
+print(f'part {a.part}: {len(todo)} lines', flush=True)
+if not todo: sys.exit()
+M = ChatterboxTTS.from_pretrained(device='cpu')
+cur = None; t0 = time.time(); adur = 0
+for n, (L, h, out) in enumerate(todo):
+    sp = L['speaker']
+    if sp != cur:
+        ref = f'{REFS}/{sp}.wav'
+        if not os.path.exists(ref): ref = f'{D}/refs/{sp}.mp3'      # the shipped references (see README)
+        M.prepare_conditionals(ref, exaggeration=0.5); cur = sp
+    ex = exaggeration(sp, L['faction'], L['cat']); cfg = 0.5 if ex < 0.7 else 0.3
+    seed = int(h, 16) % (2 ** 31) + 7919 * a.take
+    random.seed(seed); np.random.seed(seed % 2 ** 32); torch.manual_seed(seed)
+    c = M.conds.t3
+    M.conds.t3 = T3Cond(speaker_emb=c.speaker_emb, cond_prompt_speech_tokens=c.cond_prompt_speech_tokens, emotion_adv=ex * torch.ones(1, 1, 1))
+    text = punc_norm(tts_text(L['text']))
+    tt = M.tokenizer.text_to_tokens(text); tt = torch.cat([tt, tt], 0)
+    tt = F.pad(F.pad(tt, (1, 0), value=M.t3.hp.start_text_token), (0, 1), value=M.t3.hp.stop_text_token)
+    with torch.inference_mode():
+        # 25 speech tokens / s; cap so a confused sample cannot ramble
+        st = M.t3.inference(t3_cond=M.conds.t3, text_tokens=tt, max_new_tokens=int(25 * (1.2 + 0.09 * len(text) + 0.4 * L['text'].count('...'))), temperature=0.8,
+                            cfg_weight=cfg, repetition_penalty=1.2, min_p=0.05, top_p=1.0)[0]
+        st = drop_invalid_tokens(st); st = st[st < 6561]
+        mel = M.s3gen.flow_inference(st, ref_dict=M.conds.gen, n_cfm_timesteps=5, finalize=True)
+        wav, _ = M.s3gen.hift_inference(mel)
+    wav = wav.squeeze(0).cpu().numpy(); wav = M.watermarker.apply_watermark(wav, sample_rate=M.sr)
+    os.makedirs(os.path.dirname(out), exist_ok=True); sf.write(out, wav, M.sr); adur += len(wav) / M.sr
+    if n % 5 == 0 or n == len(todo) - 1:
+        el = time.time() - t0; print(f'part {a.part}: {n + 1}/{len(todo)} {sp} ex={ex:.2f} audio {adur:.0f}s in {el:.0f}s', flush=True)

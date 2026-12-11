@@ -391,7 +391,7 @@ const Audio = (() => {
       if (pref === 'm' && mal.length) return mal[0];
       return pool[0];
     }
-    // pre-rendered voice files (Kokoro TTS, see js/vo_manifest.js); browser speech is only the fallback
+    // pre-rendered voice files (see js/vo_manifest.js and tools/vo/README.md); browser speech is only the fallback
     const bufs = {}, VODIR = 'assets/vo/';
     function voFile(text, vc) { const M = window.VO_MANIFEST; return M && vc && vc.key ? M[vc.key + '|' + text] || null : null; }
     function voLoad(f) { if (!bufs[f]) bufs[f] = fetch(VODIR + f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej))).catch(() => null); return bufs[f]; }

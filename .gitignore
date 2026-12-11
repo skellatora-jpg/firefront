@@ -3,3 +3,4 @@ tools/frames/
 assets/models/.env_raw.json
 *.blend1
 __pycache__/
+tools/vo/_cache/
