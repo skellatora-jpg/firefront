@@ -160,3 +160,8 @@ body.fp #top,body.fp .por,body.fp #bottom,body.fp #objectives{display:none}
 
 #cgroups{display:flex;gap:3px;margin-bottom:4px;min-height:0}#cgroups:empty{display:none}#cgroups button{flex:0 0 auto;padding:1px 6px;font-size:11px;line-height:16px}#cgroups button b{color:var(--gold,#ffd040);margin-right:4px}#cgroups button.on{border-color:#ffd040;color:#fff}
 @media (max-width:1180px){#research button,#powers button{font-size:9.5px;padding:4px 4px;letter-spacing:0;line-height:1.15;overflow-wrap:anywhere}.card .n{font-size:8.5px;letter-spacing:0}}
+/* compact commander boxes */
+.por{width:64px}.por .pemb{width:64px;height:64px}.por .pembimg{width:80%;height:80%}
+.por .pname{font-size:8.5px;padding:2px 4px;letter-spacing:.03em;text-align:center}
+.por .bub{top:90px;left:0;width:230px;font-size:13px;padding:6px 9px}.por.r .bub{left:auto;right:0}
+#objectives{top:156px}
