@@ -12,7 +12,7 @@ const UI = {
     { const em = document.getElementById('embers'); if (em) for (let i = 0; i < 46; i++) { const e = document.createElement('i'); e.style.left = (8 + Math.random() * 84) + '%'; e.style.setProperty('--dx', ((Math.random() - 0.5) * 120) + 'px'); e.style.animationDuration = (2.6 + Math.random() * 3.4) + 's'; e.style.animationDelay = (-Math.random() * 6) + 's'; const s = 2 + Math.random() * 3; e.style.width = e.style.height = s + 'px'; em.appendChild(e); } }
     this.settings = Object.assign({ quality: 'medium', sens: 1, edge: false, voice: true, director: true, numkeys: 'buy', rim: true }, U.store.get('settings3d', {})); if (R3D.setRim) R3D.setRim(this.settings.rim);
     this.canvas = $('#game'); R3D.quality = this.settings.quality; R3D.init(this.canvas, $('#ov'));
-    addEventListener('resize', () => { R3D.resize(); for (const p of this.portraits || []) if (p) p.mv.resize(); if (this.codexMV) this.codexMV.resize(); });
+    addEventListener('resize', () => { R3D.resize(); for (const p of this.portraits || []) if (p && p.mv) p.mv.resize(); if (this.codexMV) this.codexMV.resize(); });
     this.bindInput(); this.buildMenus(); this.thumbMV = new R3D.ModelViewer(R3D, $('#thumb'), { mode: 'full', spin: 0, yaw: 0.5 });
     document.body.classList.add('menu'); this.startBackground();
     requestAnimationFrame(t => this.loop(t));
@@ -168,8 +168,8 @@ const UI = {
   // ---------- HUD ----------
   buildHUD() {
     const g = this.game, me = g.sides[0]; const F = FACTIONS[me.faction]; const pv = !g.opt.aivai;
-    this.portraits = []; this.porMV = this.porMV || [];   // viewers are reused: a disposed canvas can't get a fresh WebGL context
-    [0, 1].forEach(i => { const S = g.sides[i], FF = FACTIONS[S.faction]; const box = $(i ? '#pr' : '#pl'); box.style.setProperty('--fc', FF.color); box.querySelector('.pname').textContent = FF.leader.name; const mv = this.porMV[i] || (this.porMV[i] = new R3D.ModelViewer(R3D, $('#por' + i), { mode: 'bust', rim: FF.color })); mv.setRim(FF.color); mv.key = null; mv.show(this.heroKey(S.faction), 'idle'); this.portraits[i] = { side: i, mv, box, bub: box.querySelector('.bub'), bubT: 0, F: FF }; });
+    this.portraits = [];
+    [0, 1].forEach(i => { const S = g.sides[i], FF = FACTIONS[S.faction]; const box = $(i ? '#pr' : '#pl'); box.style.setProperty('--fc', FF.color); box.querySelector('.pname').textContent = FF.short || FF.name; $('#por' + i).innerHTML = EMBLEMS.img(S.faction, 'pembimg'); this.portraits[i] = { side: i, mv: null, box, bub: box.querySelector('.bub'), bubT: 0, F: FF }; });
     $('#tke0').innerHTML = EMBLEMS.img(g.sides[0].faction, 'hemb'); $('#tke1').innerHTML = EMBLEMS.img(g.sides[1].faction, 'hemb'); $('#tk0').style.setProperty('--fc', FACTIONS[g.sides[0].faction].color); $('#tk1').style.setProperty('--fc', FACTIONS[g.sides[1].faction].color);
     const lanes = $('#lanes'); lanes.innerHTML = ''; const L = g.lanes || []; this.laneEls = L.map((l, i) => { const d = el('div', 'ln', `<i></i><s></s><em>${l.name || ['North', 'Centre', 'South'][i]}</em>`); lanes.appendChild(d); for (const oid of (l.objs || [])) { const o = g.objectives[oid]; if (!o) continue; const m = el('u'); m.dataset.o = oid; d.appendChild(m); } return d; });
     const ls = $('#lane-sel'); ls.innerHTML = ''; [[-1, 'Auto'], ...L.map((l, i) => [i, l.name || ['North', 'Centre', 'South'][i]])].forEach(([v, t]) => { const b = el('button', v === this.lane ? 'on' : '', t); b.onclick = () => { this.lane = v; ls.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); this.click(); }; ls.appendChild(b); });
@@ -261,11 +261,11 @@ const UI = {
     if (this.dragBox) { const b = this.dragBox; c.fillStyle = 'rgba(255,208,64,.08)'; c.fillRect(Math.min(b.x0, b.x1), Math.min(b.y0, b.y1), Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0)); c.lineWidth = 1.5; c.strokeStyle = '#ffd040'; c.strokeRect(Math.min(b.x0, b.x1), Math.min(b.y0, b.y1), Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0)); }
   },
   // ---------- portraits, dialogue, reactions ----------
-  portraitFrame(p, dt) { p.mv.frame(dt); if (p.bubT > 0) { p.bubT -= dt; if (p.bubT <= 0) { p.bub.classList.remove('on'); p.box.classList.remove('talking'); } } },
+  portraitFrame(p, dt) { if (p.mv) p.mv.frame(dt); if (p.bubT > 0) { p.bubT -= dt; if (p.bubT <= 0) { p.bub.classList.remove('on'); p.box.classList.remove('talking'); } } },
   react(side, key) {
     const g = this.game; if (!g) return; const P = this.portraits && this.portraits[side]; if (!P) return; const lines = P.F.lines[key]; if (!lines) return; const now = performance.now(); if (P.lastKey === key && now - P.lastT < 9000 && key !== 'victory' && key !== 'defeat') return; P.lastKey = key; P.lastT = now;
-    const text = U.pick(lines); P.bub.textContent = text; P.bub.classList.add('on'); P.box.classList.add('talking'); P.bubT = 3 + text.length * 0.055; P.mv.talk(P.bubT, EMO[key] || 0);
-    const anim = (EMO[key] || 0) > 0 ? 'attack' : (EMO[key] || 0) < 0 ? 'hit' : null; if (anim && P.mv.clips().includes(anim)) { P.mv.play(anim); }
+    const text = U.pick(lines); P.bub.textContent = text; P.bub.classList.add('on'); P.box.classList.add('talking'); P.bubT = 3 + text.length * 0.055; if (P.mv) P.mv.talk(P.bubT, EMO[key] || 0);
+    const anim = (EMO[key] || 0) > 0 ? 'attack' : (EMO[key] || 0) < 0 ? 'hit' : null; if (anim && P.mv && P.mv.clips().includes(anim)) { P.mv.play(anim); }
     const speak = this.settings.voice && (side === 0 || g.opt.aivai); if (speak) try { Voice.say(text, P.F.leader.voice, null, null, key === 'victory' || key === 'defeat' ? 5 : key === 'hqHit' ? 3 : 1); } catch (e) { }
   },
   dialogue(d) { this.onSimEvent(Object.assign({ type: 'dialogue' }, d)); },
